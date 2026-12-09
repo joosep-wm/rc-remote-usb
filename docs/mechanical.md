@@ -66,8 +66,7 @@ The pivot pin goes through the trigger and rests in both housing halves.
 | --- | --- | --- |
 | Brake | Back of the head | Thumb of the grip hand |
 | Toggle side | Back of the head | Thumb of the grip hand |
-| Spare 1 | Top of the head | Wheel hand |
-| Spare 2 | Top of the head | Wheel hand |
+| Spare | Top of the head | Wheel hand |
 
 Each button needs a 12 mm hole in a flat surface. Each hole must be fully in one housing half.
 

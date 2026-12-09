@@ -68,7 +68,7 @@ housing -= Pos(0, HEAD_WIDTH / 2 - WALL, 0) * Rot(90, 0, 0) * Cylinder(
     align=(Align.CENTER, Align.CENTER, Align.MAX),
 )
 
-button_x_positions = [-1.5 * BUTTON_PITCH, -0.5 * BUTTON_PITCH, 0.5 * BUTTON_PITCH, 1.5 * BUTTON_PITCH]
+button_x_positions = [-BUTTON_PITCH, 0, BUTTON_PITCH]
 for button_x in button_x_positions:
     housing -= Pos(button_x, 0, HEAD_HEIGHT / 2) * Cylinder(
         radius=button["thread_diameter_mm"] / 2,

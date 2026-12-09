@@ -7,7 +7,7 @@ connectors:
     pinlabels: [USB-C]
   MCU:
     type: XIAO RP2040
-    pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27, D2/GP28, D3/GP29]
+    pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27, D2/GP28]
   STEERING:
     type: AS5600 breakout
     pinlabels: [VCC, GND, SDA, SCL]
@@ -20,10 +20,7 @@ connectors:
   TOGGLE_SIDE:
     type: Push button
     pinlabels: [A, B]
-  SPARE_1:
-    type: Push button
-    pinlabels: [A, B]
-  SPARE_2:
+  SPARE:
     type: Push button
     pinlabels: [A, B]
 
@@ -44,10 +41,7 @@ cables:
   W_TOGGLE_SIDE:
     wirecount: 2
     colors: [GN, BK]
-  W_SPARE_1:
-    wirecount: 2
-    colors: [GN, BK]
-  W_SPARE_2:
+  W_SPARE:
     wirecount: 2
     colors: [GN, BK]
 
@@ -68,8 +62,5 @@ connections:
     - W_TOGGLE_SIDE: [1-2]
     - TOGGLE_SIDE: [A, B]
   - - MCU: [D2/GP28, GND]
-    - W_SPARE_1: [1-2]
-    - SPARE_1: [A, B]
-  - - MCU: [D3/GP29, GND]
-    - W_SPARE_2: [1-2]
-    - SPARE_2: [A, B]
+    - W_SPARE: [1-2]
+    - SPARE: [A, B]

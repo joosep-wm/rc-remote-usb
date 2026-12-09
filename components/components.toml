@@ -21,7 +21,7 @@ quantity = 2
 
 [button]
 part = "Same Sky PB2-M-BK-R-67, IP67 momentary push button, 12 mm panel thread"
-quantity = 4
+quantity = 3
 thread_diameter_mm = 12.0
 digikey = "2223-PB2-M-BK-R-67-ND"
 

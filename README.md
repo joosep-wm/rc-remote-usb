@@ -10,7 +10,7 @@ Code defines each part of the design. `make` builds all outputs into `build/`.
 
 | Topic | Decision |
 | --- | --- |
-| Controls | Steering wheel, throttle trigger, 4 push buttons: brake, toggle side, spare 1, spare 2 |
+| Controls | Steering wheel, throttle trigger, 3 push buttons: brake, toggle side, spare |
 | Sensors | One AS5600 magnetic angle sensor for the wheel and one for the trigger |
 | Return to center | A spring returns the wheel to center and the trigger to neutral |
 | Sealing | IP65. Each magnet turns outside a closed wall, and its sensor sits inside the wall |
