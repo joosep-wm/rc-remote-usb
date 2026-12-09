@@ -20,10 +20,10 @@ part = "S688ZZ stainless ball bearing 8x16x5 mm"
 quantity = 2
 
 [button]
-part = "Same Sky PB2-M-BK-R-67, IP67 momentary push button, 12 mm panel thread"
+part = "Same Sky PB4-M-BK-D-67, IP67 momentary push button, M12x1.0 thread"
 quantity = 3
 thread_diameter_mm = 12.0
-digikey = "2223-PB2-M-BK-R-67-ND"
+digikey = "2223-PB4-M-BK-D-67-ND"
 
 [usb_receptacle]
 part = "Adafruit 6069, USB-C panel-mount extension cable with cap, round nut"
