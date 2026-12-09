@@ -69,7 +69,6 @@ The pivot pin goes through the trigger and rests in both housing halves.
 | Spare | Top of the head | Wheel hand |
 
 Each button needs a 12 mm hole in a flat surface. Each hole must be fully in one housing half.
-The button is the Same Sky PB4-M-BK-D-67. Its bezel is 17.6 mm in diameter, and its body goes about 16 mm behind the wall.
 
 ## Housing
 
@@ -116,7 +115,6 @@ Wet contacts with power on them corrode, so dry the port before you connect a ca
 - The two torsion springs have no specification yet.
 - The S688ZZ bearing has no confirmed shop. Find one before the final CAD.
 - DigiKey does not sell these parts in a small quantity: M3 x 10 stainless screws, 2 mm silicone O-ring cord, 26 AWG silicone wire. They need a different shop.
-- The data sheet of the button does not state that an O-ring seals it to the wall. Check the button when it arrives, and add an O-ring if it has none.
 - The heat-set insert has an outer diameter of 5.59 mm. Each screw boss must be about 10 mm in diameter.
 - The data sheet of the USB-C extension cable does not state its length or its data rate. Test the USB data connection when the cable arrives.
 - The placeholder CAD puts the wheel on the +Y side, which is the left side. The wheel must move to the right side.
