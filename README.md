@@ -43,3 +43,10 @@ The mechanical design is in [docs/mechanical.md](docs/mechanical.md).
 - The wheel has no shaft, no bearing seats, and no spring. The trigger has no pivot and no spring.
 - The component list has no springs, no screws, and no gasket.
 - The firmware does not read the sensors or the buttons.
+
+## License
+
+Copyright (c) 2026 Joosep Simm.
+
+- The firmware in `firmware/` and the cart script in `components/` use the MIT license. See [LICENSE-MIT](LICENSE-MIT).
+- The hardware design in `cad/`, `electrical/`, `components/components.toml`, and `docs/` uses the CERN Open Hardware Licence Version 2 - Permissive. See [LICENSE-CERN-OHL-P](LICENSE-CERN-OHL-P).
