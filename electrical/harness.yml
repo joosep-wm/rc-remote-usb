@@ -1,0 +1,75 @@
+connectors:
+  USB:
+    type: USB-C panel receptacle
+    pinlabels: [USB-C]
+  MCU_USB:
+    type: XIAO RP2040 USB-C socket
+    pinlabels: [USB-C]
+  MCU:
+    type: XIAO RP2040
+    pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27, D2/GP28, D3/GP29]
+  STEERING:
+    type: AS5600 breakout
+    pinlabels: [VCC, GND, SDA, SCL]
+  THROTTLE:
+    type: AS5600 breakout
+    pinlabels: [VCC, GND, SDA, SCL]
+  BRAKE:
+    type: Push button
+    pinlabels: [A, B]
+  TOGGLE_SIDE:
+    type: Push button
+    pinlabels: [A, B]
+  SPARE_1:
+    type: Push button
+    pinlabels: [A, B]
+  SPARE_2:
+    type: Push button
+    pinlabels: [A, B]
+
+cables:
+  W_USB:
+    category: bundle
+    wirecount: 1
+    colors: [BK]
+  W_STEERING:
+    wirecount: 4
+    colors: [RD, BK, YE, WH]
+  W_THROTTLE:
+    wirecount: 4
+    colors: [RD, BK, YE, WH]
+  W_BRAKE:
+    wirecount: 2
+    colors: [GN, BK]
+  W_TOGGLE_SIDE:
+    wirecount: 2
+    colors: [GN, BK]
+  W_SPARE_1:
+    wirecount: 2
+    colors: [GN, BK]
+  W_SPARE_2:
+    wirecount: 2
+    colors: [GN, BK]
+
+connections:
+  - - USB: [USB-C]
+    - W_USB: [1]
+    - MCU_USB: [USB-C]
+  - - MCU: [3V3, GND, D6/GP0, D7/GP1]
+    - W_STEERING: [1-4]
+    - STEERING: [VCC, GND, SDA, SCL]
+  - - MCU: [3V3, GND, D4/GP6, D5/GP7]
+    - W_THROTTLE: [1-4]
+    - THROTTLE: [VCC, GND, SDA, SCL]
+  - - MCU: [D0/GP26, GND]
+    - W_BRAKE: [1-2]
+    - BRAKE: [A, B]
+  - - MCU: [D1/GP27, GND]
+    - W_TOGGLE_SIDE: [1-2]
+    - TOGGLE_SIDE: [A, B]
+  - - MCU: [D2/GP28, GND]
+    - W_SPARE_1: [1-2]
+    - SPARE_1: [A, B]
+  - - MCU: [D3/GP29, GND]
+    - W_SPARE_2: [1-2]
+    - SPARE_2: [A, B]
