@@ -1,0 +1,19 @@
+[package]
+name = "rc-remote-firmware"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread"] }
+embassy-rp = { version = "0.10.0", features = ["rp2040", "time-driver", "critical-section-impl"] }
+embassy-time = "0.5.2"
+# embassy-usb 0.7 needs embassy-usb-driver 0.3; embassy-rp 0.10 implements 0.2.
+embassy-usb = { version = "0.6.0", default-features = false }
+cortex-m-rt = "0.7.7"
+panic-halt = "1.0.0"
+portable-atomic = { version = "1.15.0", features = ["critical-section"] }
+static_cell = "2.1.1"
+
+[profile.release]
+lto = true
+opt-level = "s"
