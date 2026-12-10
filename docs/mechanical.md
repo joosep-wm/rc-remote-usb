@@ -20,10 +20,11 @@ Axes of the CAD: X points forward, Y points left, Z points up. The split plane i
 
 ## Sealing principle
 
-The housing has one sealed volume that holds all electronics.
+The head has one sealed volume that holds all electronics.
 No moving part goes through the wall of the sealed volume.
+The grip is outside the sealed volume. It holds only the USB receptacle and its cable.
 
-- The wheel and the trigger are outside the sealed volume. Their bearings and springs get wet.
+- The wheel and the trigger are outside the sealed volume. Their bearings and springs get wet, so they are stainless steel.
 - Each of them carries a diametric magnet that turns in front of a closed wall.
 - The AS5600 sensor sits inside the sealed volume, behind that wall, on the axis of the magnet.
 - The wall between the magnet and the sensor is 1.2 mm thick.
@@ -36,38 +37,47 @@ No moving part goes through the wall of the sealed volume.
 | Diameter | 50 mm, 28 mm wide, 36 knurl grooves |
 | Material | Rigid print with a knurled surface. A TPU tire is a possible later change |
 | Travel | 35 degrees to each side of center, with a hard end stop on each side |
-| Return | One stainless torsion spring: wire 1.0 mm, outer diameter 12 mm, 6.33 coils, free legs 60 degrees apart |
-| Bearings | Two 688 plastic bearings, 8x16x5 mm, with POM rings and glass balls. They are not magnetic and do not corrode |
+| Return | One catalog torsion spring, Gutekunst T-18584R: stainless, wire 1.0 mm, inner diameter 11.5 mm, 5.25 coils |
+| Bearings | Two S688ZZ stainless steel bearings, 8x16x5 mm. This is a standard size |
 | Sensor resolution | About 800 steps from lock to lock (12 bits for 360 degrees, 70 degrees used) |
-| Magnet to chip gap | 1.9 mm: 0.5 mm air, 1.2 mm wall, 0.2 mm air. It is 2.4 mm when the wheel is pulled out |
+| Magnet to chip gap | 1.9 mm: 0.5 mm air, 1.2 mm wall, 0.2 mm air. It is 2.9 mm at most: the wheel pulled out by 0.5 mm and the board loose in its pocket |
 
 Mechanism:
 
 1. The right housing half has a blind cup that points into the housing. The cup is 10 mm deep and has a 16.1 mm bore.
-2. The bottom of the cup is the 1.2 mm sensor wall. The wall is 9 mm in diameter. The cup bottom around it is 2.4 mm thick.
-3. The two bearings sit in the cup. The wheel shaft, 8 mm in diameter, turns in the bearings.
-4. The shaft is one printed part with the wheel. The magnet sits in the end of the shaft.
-5. A collar on the shaft sits outside the outer bearing. A retaining ring covers the collar and the outer bearing. The collar has 0.5 mm of axial play under the ring.
-6. The collar and the pocket of the ring have 45 degree cones. The cones stop the wheel, and they print with no support.
-7. The retaining ring has two halves, because the collar is wider than the hole of the ring.
-8. Four M3 x 8 countersunk screws hold the ring halves in heat-set inserts in the right half. Four holes in the wheel web give access to these screws.
-9. The screws sit 4.8 mm from the split of the ring. Each countersink has a full rim of 0.8 mm or more.
-10. The ring lies on the flat part of the side face. It does not reach the chamfer of the head.
-11. The lower ring half has two stop blocks. A rib inside the wheel hits a block at 35 degrees.
-12. The spring sits on the shaft between the ring and the wheel hub. Its two legs point up and are parallel.
-13. The upper ring half has two posts, and the wheel has two prongs. They stand outside the two legs. Each leg presses outward on one post and one prong.
-14. A prong pushes its leg inward when the wheel turns. The other leg stays on its post.
-15. A shoulder of 1.2 mm on the ring keeps the coil above the lower end of the prongs. The posts are 0.6 mm higher than the hub face.
-16. A drain notch at the lowest point of the cup and of the lower ring half lets water out.
+2. The cup goes on as a well beyond the bearings. The well is 9.2 mm in diameter and 6.6 mm deep.
+3. The bottom of the well is the 1.2 mm sensor wall. The cup bottom around it is 2.4 mm thick.
+4. The two bearings sit in the cup. The wheel shaft, 8 mm in diameter, turns in the bearings.
+5. The shaft is one printed part with the wheel. It goes 6.1 mm past the inner bearing, into the well.
+6. The magnet sits in the end of the shaft. It is 3.6 mm from the inner bearing, along the axis.
+7. A collar on the shaft sits outside the outer bearing. A retaining ring covers the collar and the outer bearing. The collar has 0.5 mm of axial play under the ring.
+8. The collar and the pocket of the ring have 45 degree cones. The cones stop the wheel, and they print with no support.
+9. The retaining ring has two halves, because the collar is wider than the hole of the ring.
+10. Four M3 x 8 countersunk screws hold the ring halves in heat-set inserts in the right half. Four holes in the wheel web give access to these screws.
+11. The screws sit 4.8 mm from the split of the ring. Each countersink has a full rim of 0.8 mm or more.
+12. The ring lies on the flat part of the side face. It does not reach the chamfer of the head.
+13. The lower ring half has two stop blocks. A rib inside the wheel hits a block at 35 degrees.
+14. The spring sits on the shaft between the ring and the wheel hub. The shaft is 9.2 mm in diameter inside the coil. This part of the shaft starts 0.5 mm above the ring.
+15. The two legs of the spring point up. Each leg leans out by 10 degrees, so the legs make a V of 20 degrees.
+16. The upper ring half has two posts, and the wheel has two prongs. They stand outside the two legs. Each leg presses outward on one post and one prong.
+17. A prong pushes its leg inward when the wheel turns. The other leg stays on its post.
+18. The posts are 9.5 mm to 12.5 mm from the coil, along the leg. The prongs start at 16 mm. So a prong passes outside the other post, and a ring half can go on 2.5 mm off the axis.
+19. A shoulder of 1.2 mm on the ring keeps the coil above the lower end of the prongs. The posts are 0.6 mm higher than the hub face.
+20. A drain notch at the lowest point of the cup and of the lower ring half lets water out. The notch goes to the bottom of the well.
 
 The gap between the magnet and the sensor chip must stay in the range from 0.5 mm to 3 mm.
 The AS5600 status register reports a magnet that is too weak or too strong. Use it to check the gap on the first build.
 
-The magnet sits 2 mm deep in the bore of the inner bearing. A steel bearing takes a part of the field away from the sensor.
-The bearings must be plastic or ceramic for that reason. Do not use an S688ZZ steel bearing.
+The S688ZZ bearing is hardened stainless steel, and it is magnetic. A steel part near the magnet takes a part of the field away from the sensor.
+So the magnet sits outside the bearing, 3.6 mm beyond it. A pull on the wheel moves the magnet 0.5 mm towards the bearing.
+`make check` tests that each steel part is 3 mm or more from each magnet, at each end of the axial play.
+The field at the chip with the bearing at 3.6 mm is not calculated and not measured. Read the angle over a full turn on the first build.
+
+The channel for the chip goes through the back of the cup, from the rear to the wheel axis. It is 5.9 mm wide and its floor is the level of the sensor wall.
+The wall is 1.2 mm only where the channel crosses the well. This zone is 9.2 mm long and 5.9 mm wide.
 
 The drain works only when the remote is upright. In the rest position, on the left side, the water stays in the cup.
-The plastic bearings do not corrode in that water. Hold the remote upright to empty the cup.
+Hardened stainless steel resists rain water, but it can rust in salt water. Hold the remote upright to empty the cup.
 
 ## Throttle trigger
 
@@ -79,77 +89,123 @@ The plastic bearings do not corrode in that water. Hold the remote upright to em
 | Loop to grip | 7.9 mm at full pull |
 | Pull face | 84.5 mm from the back of the grip at rest, 65.8 mm at full pull |
 | Push face | 109.5 mm from the back of the grip at rest, 118.2 mm at full push |
-| Return | One stainless torsion spring: wire 0.8 mm, outer diameter 8 mm, 6.33 coils, free legs 60 degrees apart |
+| Return | One catalog torsion spring, Gutekunst T-18459R: stainless, wire 0.8 mm, inner diameter 7.2 mm, 5.25 coils |
 | Sensor | A magnet in the pivot faces a 1.2 mm closed wall, with the second AS5600 behind it |
-| Magnet to chip gap | 2.1 mm: 0.5 mm air, 1.2 mm wall, 0.4 mm air |
+| Magnet to chip gap | 2.1 mm: 0.5 mm air, 1.2 mm wall, 0.4 mm air. It is 2.7 mm at most: the trigger at the left end of its play and the board loose in its bay |
 
-The trigger sits in an open slot of the housing, outside the sealed volume. The slot is 15 mm wide.
-The trigger is 14 mm wide, so it has 0.5 mm of axial play to each side.
+The trigger sits in an open slot of the housing, outside the sealed volume. The slot is 14.6 mm wide.
+The trigger is 14 mm wide, so it has 0.3 mm of axial play to each side. The two walls of the slot stop it.
+At the right end of the play, the magnet is 0.2 mm from the sensor wall. At the left end, the trigger is 0.1 mm from the end of the pin.
 The finger pulls on the rear bar of the loop and pushes on the front bar. The distances are for the middle of the finger opening.
 
 The pivot has two different sides, because the magnet must sit on the pivot axis:
 
-- Left side: a 3 mm steel dowel pin sits in a blind hole of the left half and goes into the trigger.
-- The hole in the left half is 3.0 mm, so the pin is a press fit. The hole in the trigger is 3.3 mm, so the trigger turns on the pin.
+- Left side: a steel dowel pin, 3 mm x 16 mm, sits in a blind hole of the left half and goes into the trigger. The trigger turns on 4.2 mm of the pin. The end of the pin is 3.4 mm from the magnet.
+- The hole in the left half is 3.0 mm, so the pin is a press fit. The pin lies on the bottom of this hole, so the hole sets its depth.
+- The hole in the trigger is 3.3 mm, so the trigger turns on the pin.
 - Right side: the trigger has a printed journal, 10 mm in diameter, that turns in a socket of the right half. The socket is 10.6 mm in diameter.
 - The magnet sits in the end of the journal. The bottom of the socket is the 1.2 mm sensor wall.
 
 This is a change from the first plan, where one pin rests in both halves.
 
 A sector on top of the trigger hub turns in a wider sector of the slot. The ends of that sector are the end stops.
-The spring sits around the pin in a pocket of the trigger. Its legs point forward through a window in the hub.
-The window is 8 mm high, so its two sides hold the legs parallel. Each side goes on as a lug of the trigger.
+The spring sits around the pin in a pocket of the trigger. A sleeve of the left half, 5.8 mm in diameter, goes around the pin and into the coil.
+The legs of the spring point forward through a window in the hub. The upper leg is level. The lower leg points down by 15 degrees.
+The window has one side on each leg. Each side goes on as a lug of the trigger.
 The left half has two ribs in front of the lugs: one above the upper leg and one below the lower leg.
 A pull moves the upper leg down, and a push moves the lower leg up. The other leg stays on its rib.
 The upper lug is 2.7 mm long, at the left face, and the left half has a relief above the slot for it. The lower lug goes from the floor of the pocket to the left face.
-A boss of the left half goes 1.1 mm into the pocket, around the pin. It keeps the coil below the top of the upper lug.
-The lower rib goes 1.5 mm past the split plane. It stays below the lower leg when the trigger is at the right end of its axial play.
+A boss of the left half stands around the sleeve. It is 0.7 mm long and goes 0.4 mm into the pocket. It keeps the coil below the top of the upper lug.
+The lower rib goes 0.5 mm past the split plane. It stays below the lower leg when the trigger is at the right end of its axial play.
 The lugs go to the left face of the trigger, so they print on the bed.
 
 ## Return springs
 
-Both springs have the same form. The components file gives the dimensions.
+Both springs are catalog parts of Gutekunst Federn. The shop gives a price for one piece. The components file has all catalog values.
 
-- The free spring is a V. The two legs are tangent to the coil, one on each side, and 60 degrees apart. The coil is at the point of the V.
-- The seat presses the legs together until they are parallel. This winds the coil by 60 degrees, and the legs press outward.
+| Value | Wheel spring | Trigger spring |
+| --- | --- | --- |
+| Part number | [T-18584R](https://www.federnshop.com/en/products/torsion_springs/t-18584r.html) | [T-18459R](https://www.federnshop.com/en/products/torsion_springs/t-18459r.html) |
+| Material | Stainless steel 1.4310 | Stainless steel 1.4310 |
+| Winding | Right-hand | Right-hand |
+| Wire | 1.0 mm | 0.8 mm |
+| Coil | 11.5 mm inside, 13.5 mm outside | 7.2 mm inside, 8.8 mm outside |
+| Coils | 5.25 | 5.25 |
+| Leg position | 90 degrees | 90 degrees |
+| Leg length | 50 mm | 45 mm |
+| Largest torque | 119.48 N mm | 61.92 N mm |
+| Largest angle | 155.45 degrees | 125.94 degrees |
+| Mandrel | 9.2 mm to 10.3 mm | 5.8 mm to 6.5 mm |
+| Price for one piece on 2026-12-10 | 5.11 EUR | 5.11 EUR |
+
+The catalog legs do not fit. Cut the legs of the wheel spring to 19 mm and the legs of the trigger spring to 14.5 mm, from the coil.
+
+- The free spring is an L. The two legs are tangent to the coil, one at each end, and 90 degrees apart.
+- The seat presses the legs together to a V. The V is 20 degrees for the wheel and 15 degrees for the trigger.
+- This winds the wheel spring by 70 degrees and the trigger spring by 75 degrees. The legs press outward.
 - Each leg lies on two stops: one on the fixed part and one on the moving part. The stops are outside the legs.
-- The moving part pushes one leg towards the other leg. This winds the coil more. A torsion spring must take its load in this direction.
-- The coil has 6.33 turns when it is free and 6.5 turns in the seat. It is right-hand wound.
-- The trigger needs the right-hand spring, because its upper lug is short. The wheel takes each hand.
-- Calculated torque: 44 N mm at the center of the wheel and 70 N mm at its stop. 28 N mm at the neutral position of the trigger and 39 N mm at full pull.
-- Calculated bending stress at full travel: 760 MPa in the wheel spring and 850 MPa in the trigger spring. The wire has a tensile strength of about 1900 MPa.
+- The moving part pushes one leg towards the other leg. This winds the coil more. The catalog allows a load in this direction only.
+- At the centre, the two legs press on the stops of the moving part with the same torque, in opposite directions. So the part has one rest position.
+- A turn to one side lifts one leg off its fixed stop. The full torque of the spring then turns the part back. This is the same on both sides.
+
+The winding direction follows from the geometry of the stand-in, and `make check` tests it.
+The wire goes from the tip of the first leg, around the coil, to the tip of the second leg. On this way it rises and turns counterclockwise. That is a right-hand coil.
+A leg that moves on in this sense adds wire to the coil. The seat moves the two legs by 70 or 75 degrees in this sense, and a push on one leg adds to it.
+
+| Position | Wound angle | Torque | Part of the catalog limit |
+| --- | --- | --- | --- |
+| Wheel at the centre | 70 degrees | 54 N mm | 45 % |
+| Wheel at 35 degrees | 105 degrees | 81 N mm | 68 % |
+| Trigger at neutral | 75 degrees | 37 N mm | 60 % |
+| Trigger at full pull, 25 degrees | 100 degrees | 49 N mm | 79 % |
+| Trigger at full push, 12 degrees | 87 degrees | 43 N mm | 69 % |
+
+The torque is the wound angle times the rate. The rate is the largest torque divided by the largest angle: 0.77 N mm for each degree for the wheel and 0.49 for the trigger.
+The wheel torque of 54 N mm is about 2.2 N at the rim of the wheel. The trigger torque of 37 N mm is about 0.9 N at the finger.
+The bending stress at full travel is 820 MPa in the wheel spring and 980 MPa in the trigger spring. The catalog limit is about 1220 MPa.
+The inside of the coil gets smaller when the spring winds: 10.6 mm for the wheel and 6.7 mm for the trigger at the catalog limit. Each mandrel is smaller than that.
 
 ## Sensors and dev board
 
 | Part | Position | Mount |
 | --- | --- | --- |
-| Wheel sensor board | Right half, behind the cup, chip on the wheel axis | The near end sits under a lip. The far end sits on two posts with pins in the two far holes |
+| Wheel sensor board | Right half, behind the cup, chip on the wheel axis | The near end sits in a pocket under the seam wall. The far end lies on two posts. A finger of the left half stands behind the far end, beside the connector, and its toe lies over the board |
 | Trigger sensor board | Right half, in a bay beside the trigger slot, chip on the pivot axis | The board slides into the bay from the back. Two 45 degree faces hold its edges. A finger of the left half stands behind it |
 | Dev board | Right half, under the top wall, USB socket to the rear | Two ledges and two end stops in the right half, one fin of the left half, and the LED boss above |
 
 The sensor board is the Seeed Grove AS5600 board. Its outline in the CAD comes from the Eagle file of Seeed.
 
 - The board is 40 mm x 20 mm. The chip is 10 mm from the near end. The connector is on the other side, at the far end.
-- The board has three holes of 2.2 mm in round ears: two at the far end and one at the near end.
+- The connector is a right-angle type. Its mouth faces the far end of the board, so the plug of the cable goes on beyond that end.
+- The CAD has a stand-in for the plug and the first bend of the wires: 10 mm x 5 mm, and 8 mm long from the mouth.
+- The finger of the wheel sensor board is 3.4 mm wide and stands at the upper edge of the board. The connector and the plug are 0.45 mm and 1.6 mm from it.
+- The board has three holes of 2.2 mm in round ears: two at the far end and one at the near end. No pin goes into these holes.
 - The far end of the wheel sensor board points to the rear and down by 15 degrees. In that position the far end is in the open part of the cavity.
+- The pocket of the wheel sensor board has 0.25 mm of clearance at the sides and 0.6 mm above the board. The seam wall above the pocket is 3.05 mm thick.
+- Nothing presses the wheel sensor board to the sensor wall. The toe lets the far end lift by 0.2 mm, and the seam wall lets the near end lift by 0.6 mm. The chip is then 0.5 mm farther from the magnet.
+- The end of the pocket has no clearance. The board stops there with its chip on the wheel axis. The finger is 0.2 mm behind the board.
 - The far end of the trigger sensor board points up by 7 degrees. In that position the wall below the board is 2.4 mm or more.
 - The room above the trigger sensor board has two 45 degree sides. Its ceiling is the sensor wall.
 - The ceiling prints as a bridge of 17.5 mm between the two sides. A bridge can sag, so the gap to the chip is 0.4 mm.
 - The trigger sensor board has 0.3 mm of clearance on each side, below it, and under the 45 degree faces.
-- A roof of 0.6 mm closes the rear part of the bay. It is a bridge of 21.3 mm and it is 0.25 mm below the wheel sensor board.
+- A roof of 0.6 mm closes the rear part of the bay. It is a bridge of 21.3 mm.
 - The dev board and the USB plug sit fully below the seam wall. The top of the plug is 5.8 mm below the top face.
+- No screw is above the dev board and the plug. The top edge of the head has no screw for 66 mm.
 - The RGB LED of the dev board sits 1.2 mm below a round window in the top wall. The window is 4 mm in diameter and 1.2 mm thick.
 - The window is the bottom of a cone in the top wall. The cone is 7.2 mm deep and 10 mm wide at the top face.
 - The window stands upright in the print, so it is 3 lines of the nozzle. The cone holds about 0.3 cm3 of rain.
 
-Each board has a path into the right half. `make check` tests each path against the right half and the boards that are in it.
+Each board has a path into the right half. The right half lies with its outer side down, and "down" is towards it.
+`make check` moves each board along its path in steps of 1 mm, against the right half and the boards that are in it.
 
 | Part | Path |
 | --- | --- |
-| Trigger sensor board | Down into the cavity, 47 mm behind its seat. Then 47 mm forward along the bay, to the front wall of the bay |
-| Wheel sensor board | Far end lifted by 6 degrees, 23 mm behind its seat. Down, then forward under the lip, then far end down on the pins |
-| Dev board | Straight down on the two ledges |
-| USB plug | Down, 8 mm behind and 8.5 mm below its seat. Then up, then forward into the socket |
+| Trigger sensor board | Straight down into the cavity, 47 mm behind its seat. Then one straight slide of 47 mm along the bay, to the front wall of the bay |
+| Wheel sensor board | Straight down into the cavity, 23 mm behind its seat. Then one straight slide of 23 mm along the board, to the end of the pocket |
+| Dev board | Straight down on the two ledges, with the USB plug in its socket |
+
+The dev board needs one move. Each sensor board needs two moves, because the seam wall covers the near end of its seat.
+No board needs a tilt, and no board goes around a corner.
 
 ## Buttons
 
@@ -174,19 +230,36 @@ The nut sits in a round recess of 18.2 mm in the seam wall. A tube with a 1 mm w
 | Head edges | Chamfer of 3.4 mm on each side. A chamfer prints on the bed without support |
 | Material | PETG. ASA is optional for long use in strong sun. PLA+ is for test prints only |
 | Wall | 2.4 mm, which is 6 lines of a 0.4 mm nozzle |
-| Seam wall | 5.5 mm wide along the whole seam, and 13.75 mm wide at each screw |
-| Seal | Silicone O-ring cord, 2 mm, in one closed loop of 441 mm |
+| Seam wall | 5.5 mm wide along the seam of the head, and 13.75 mm wide at each screw |
+| Seal | Silicone O-ring cord, 2 mm, in one closed loop of 307 mm around the head |
 | Gasket groove | 2.5 mm wide, 1.5 mm deep, in the right half. The left half has a flat face |
-| Fasteners | 19 M3 x 10 cap screws into brass heat-set inserts, outside the gasket loop |
-| Screw heads | In counterbores of the left half. Each head is fully inside the outer shape |
-| Counterbore rims | The 8 counterbores of the grip have a chamfer of 0.8 mm, because the palm lies on them |
-| Inserts | In bosses of the right half. Each hole is 4.6 mm deep and tapers from 5.23 mm to 5.05 mm. Each hole has 2 mm of plastic around it |
-| Grip screws | 7 mm inside the seam outline, because the grip is round. The head screws are 5 mm inside |
-| Screw spacing | 40 mm maximum between two neighbour screws. The largest distance is 39.5 mm |
+| Grip | Outside the sealed volume. It is solid in the CAD, except for the USB chamber |
+| Fasteners | 8 M3 x 10 cap screws into brass heat-set inserts, outside the gasket loop |
+| Head screws | 6 screws around the gasket, 5 mm inside the seam outline. The heads are in wells of the left half. The inserts are in the right half |
+| Grip screws | 2 screws beside the USB recess, 103 mm down the grip. The heads are in wells of the right half. The inserts are in the left half |
+| Pegs | 3 pegs of the left half sit in holes of the right half: one in the nose below the trigger and two in the middle of the grip. Each peg is 5 mm in diameter and 4 mm long |
+| Hand zone | The first 97 mm of the grip, from the head down. No screw and no well is in this zone, on any side |
+| Screw heads | Each head is fully inside the outer shape |
+| Inserts | Each hole is 4.6 mm deep and tapers from 5.23 mm to 5.05 mm. Each hole has 2 mm of plastic around it |
+| Screw spacing | 70 mm maximum between two neighbour screws along the gasket. The largest distance is 66.5 mm |
 | Status LED | The dev board sits with its LED under a thin window in the top wall |
 
-The gasket goes around each screw on the inner side. The gasket path between two neighbour screws is 49 mm at most.
-14 of the 19 screws sit within 9 mm of the gasket. The other 5 hold the nose below the trigger and the USB end of the grip.
+The gasket goes around each screw on the inner side.
+All 6 head screws press on the gasket. The 2 grip screws and the 3 pegs hold the grip, where no gasket is.
+A peg holds the halves in line. It does not pull them together.
+
+The left hand lies on the back, the left side, and the right side of the grip. So the grip has screws only below the hand, and their heads are on the right side.
+The heads of the head screws are on the left side of the head, above the hand.
+
+The rule for the screw spacing is 70 mm. The seam wall is a stiff beam, so it holds the squeeze of the cord over this distance:
+
+1. The groove is 1.5 mm deep, so the 2 mm cord is squeezed by 0.5 mm. A cord of 60 Shore A presses back with about 0.7 N on each mm of its length. This value is an estimate.
+2. The seam wall between two screws is a beam on two supports. The cord loads it along its length.
+3. `make check` cuts the seam wall of each half at three places of the largest span. The weakest section has a second moment of area of 4527 mm4.
+4. PETG has a modulus of about 2000 MPa. The beam bends by 5 q L^4 / (384 E I) = 0.020 mm in the middle of the span of 66.5 mm.
+5. This is 4 % of the squeeze. The rule of the check is 5 % at most.
+
+PETG creeps under a constant load. With one third of the modulus, the wall bends by 0.06 mm, and the cord keeps 0.44 mm of squeeze.
 
 ## USB-C port
 
@@ -200,9 +273,11 @@ Its position protects it from rain, and potting keeps the sealed volume closed.
 - The product photos show a cap with a tether ring on the thread. The CAD has no cap and no ring.
 - The receptacle sits in a panel that is 8 mm thick. The two halves close around its thread. The nut sits in the recess.
 - The space behind the panel is a chamber that is outside the sealed volume. It can get wet.
-- The gasket loop goes across the grip above the chamber.
-- The cable leaves the chamber through a tunnel in the left half, beside the seam. The tunnel is 14 mm x 7.5 mm.
-- Potting fills the tunnel around the cable. This potting is the seal of the cable.
+- The chamber is 21 mm x 28 mm and 77 mm long. It ends 8 mm below the head. The spare length of the cable lies in it.
+- The gasket loop goes across the bottom of the head, above the grip.
+- The cable leaves the chamber through a tunnel in the left half, 3 mm below the seam face. The tunnel is 14 mm x 7.5 mm and 18 mm long.
+- The tunnel goes below the gasket and ends in the sealed volume of the head.
+- Potting fills the first 10 mm of the tunnel around the cable. This potting is the seal of the cable.
 - The plug of the extension cable connects to the dev board inside the sealed volume.
 
 The port itself is not IP65. A water jet from below can wet the contacts.
@@ -212,8 +287,8 @@ Wet contacts with power on them corrode, so dry the port before you connect a ca
 
 | Part | File | Print orientation | Supports |
 | --- | --- | --- | --- |
-| Left housing half | `housing_left` | Outer side on the bed | Under the grip, in the counterbores, and in the USB recess |
-| Right housing half | `housing_right` | Outer side on the bed | Under the grip, in the cup, in the USB recess, and under the seam wall |
+| Left housing half | `housing_left` | Outer side on the bed | Under the grip, in the 6 screw wells, and in the USB recess |
+| Right housing half | `housing_right` | Outer side on the bed | Under the grip, in the cup, in the 2 screw wells, in the USB recess, and under the seam wall |
 | Wheel with shaft | `wheel` | Web on the bed, shaft up | None |
 | Upper ring half | `ring_upper` | Housing side on the bed | None |
 | Lower ring half | `ring_lower` | Housing side on the bed | None |
@@ -223,7 +298,13 @@ The head is 50 mm wide and the grip is 35 mm to 38 mm wide. The grip is 6 mm to 
 The left side of the trigger has a chamfer, because it lies on the bed.
 The trigger sensor bay of the right half needs no support. Its faces are 45 degree faces and bridges.
 The seam wall over the entry of the bay has a 45 degree face below it. Block the supports inside the bay and its entry in the slicer.
-The fin and the finger of the left half need no support. The fin is a 45 degree gusset under the top wall. The base of the finger is a rib from the side wall.
+The fin and the two fingers of the left half need no support. The fin is a 45 degree gusset under the top wall. The base of each finger is a rib from the side wall.
+The pegs stand on the seam face of the left half, so they need no support.
+The finger of the wheel sensor board is 3.4 mm x 10 mm and stands 28 mm above the side wall.
+Each screw well is 1.9 mm from the outline, so its mouth cuts through the chamfer of the edge.
+The two edges beside the mouth are thinner than 0.8 mm for about 1 mm of height. A slicer can leave them out.
+This is true for 5 of the 6 head screw wells and for the 2 grip screw wells.
+The grip is solid in the CAD. The slicer fills it with infill.
 The bearing shoulder of the cup is a flat ring of 1.55 mm. It prints on the support in the cup.
 
 `make cad` writes one STEP file for each part in its assembly position and one STL file in its print orientation.
@@ -232,36 +313,40 @@ It also writes `reach_test.stl`: the outer shape and the trigger in its rest pos
 
 ## Assembly
 
-Tools: a soldering iron for the wire joints and the heat-set inserts, calipers, pliers for the spring legs, and a socket for the USB nut.
+Tools: a soldering iron for the wire joints and the heat-set inserts, calipers, pliers and a wire cutter for the spring legs, and a socket for the USB nut.
 Measure the USB nut and print a hex socket for it with a wall of 2 mm. A thin-wall socket from a tool set also fits, if it is 26 mm wide at most.
 
-1. Press 19 inserts into the seam of the right half and 4 inserts into the wheel side of the right half.
-2. Glue one magnet into the end of the wheel shaft and one into the journal of the trigger.
-3. Connect a Grove cable to each sensor board.
-4. Put the trigger sensor board into the cavity behind its bay, with the chip towards the trigger. Slide it forward to the front wall of the bay.
-5. Hold the wheel sensor board with the chip towards the cup and the far end lifted. Slide the near end under the lip.
-6. Put the far end on the two pins. Melt the pin tips to hold the board.
-7. Put the dev board on its two ledges under the top wall, with the USB socket to the rear.
+1. Press 6 inserts into the seam of the right half and 4 inserts into the wheel side of the right half.
+2. Press 2 inserts into the seam of the left half, at the bottom of the grip.
+3. Cut the legs of the wheel spring to 19 mm and the legs of the trigger spring to 14.5 mm, from the coil. Remove the burr.
+4. Glue one magnet into the end of the wheel shaft and one into the journal of the trigger.
+5. Connect a Grove cable to each sensor board. The plug goes on at the far end of the board.
+6. Put the trigger sensor board into the cavity behind its bay, with the chip towards the trigger. Slide it forward to the front wall of the bay.
+7. Put the wheel sensor board flat into the cavity, 23 mm behind its seat, with the chip towards the cup. Slide it forward along its length to the end of the pocket.
 8. Mount each button in its hole, with the O-ring outside and the nut inside.
 9. Take the nut and the cap with its tether ring off the USB receptacle. Cut the tether off. The CAD has no room for the ring.
 10. Push the plug of the USB cable through the tunnel of the left half, from the chamber side.
-11. Put the receptacle in its half hole of the left half. Fill the tunnel around the cable with silicone or epoxy.
-12. Solder the wires. Put the USB plug into the cavity behind the dev board, lift it, and push it forward into the socket.
-13. Put the cord into the groove. Cut it to length and glue the two ends together on a straight section.
-14. Put the trigger spring into the pocket of the trigger. Press the two legs together and put them into the window of the hub.
-15. Put the journal of the trigger into the socket of the right half.
-16. Press the dowel pin into the left half.
-17. Close the two halves. The pin goes into the trigger. One rib of the left half goes above the upper spring leg, and one goes below the lower leg.
-18. Fasten the 19 housing screws. Fasten the nut of the USB receptacle with the socket.
-19. Push the two bearings into the cup.
-20. Slide the wheel spring over the shaft and the collar, up to the wheel hub. Turn its legs down, away from the prongs of the wheel.
-21. Put the upper ring half around the shaft from the side, between the collar and the spring. Turn it until its posts are below the prongs.
-22. Put the lower ring half around the shaft from below.
-23. Turn the spring so that its legs point up. Press the two legs together with the pliers and let them go between the two posts and the two prongs.
-24. Push the shaft into the bearings until the ring halves lie on the housing.
-25. Fasten the 4 ring screws through the holes in the wheel web.
+11. Put the receptacle in its half hole of the left half. Put the spare cable into the chamber. Fill the first 10 mm of the tunnel around the cable with silicone or epoxy.
+12. Solder the wires. Put the USB plug into the socket of the dev board.
+13. Put the dev board straight down on its two ledges under the top wall, with the USB socket to the rear.
+14. Put the cord into the groove. Cut it to length and glue the two ends together on a straight section.
+15. Put the trigger spring into the pocket of the trigger. Press the two legs together and put them into the window of the hub.
+16. Put the journal of the trigger into the socket of the right half.
+17. Press the dowel pin into the left half until it lies on the bottom of the hole.
+18. Close the two halves. The pin and its sleeve go into the trigger. One rib of the left half goes above the upper spring leg, and one goes below the lower leg.
+19. The three pegs go into their holes. The two fingers of the left half go behind the sensor boards. The cable of the wheel sensor board goes below its finger.
+20. Fasten the 6 head screws from the left side and the 2 grip screws from the right side. Fasten the nut of the USB receptacle with the socket.
+21. Push the two bearings into the cup.
+22. Hold the wheel with the shaft up. Press the two legs of the wheel spring together and slide the spring along the shaft to the wheel hub, with the legs towards the prongs. Let the legs go between the two prongs.
+23. Hold the upper ring half at the end of the shaft, 2.5 mm off the axis, with its posts towards the spring legs. In this position its hole passes the collar.
+24. Press the two legs together with the pliers by 1 mm. Move the ring half along the shaft until it is past the collar. The posts are then outside the legs.
+25. Slide the ring half 2.5 mm to the axis and let the legs go. Each leg now lies on one post and one prong.
+26. Put the lower ring half on in the same way from the opposite side: along the shaft, 2.5 mm off the axis, and then to the axis.
+27. Push the shaft into the bearings until the ring halves lie on the housing.
+28. Fasten the 4 ring screws through the holes in the wheel web.
 
 The trigger sensor board goes in before the wheel sensor board and before the right back button. Its path goes below both.
+The wheel sensor board goes in before the dev board. Nothing but the finger of the left half locks it, so keep the right half flat until the halves are closed.
 
 ## Verification
 
@@ -271,31 +356,46 @@ The trigger sensor board goes in before the wheel sensor board and before the ri
 - No two parts intersect at rest. This includes the purchased parts.
 - The wheel turns to 35 degrees each way with no collision. It collides 0.5 degrees later.
 - The trigger turns to 25 degrees pull and 12 degrees push with no collision. It collides 0.5 degrees later.
+- The trigger is free over 0.3 mm of axial play to each side. A slot wall stops it 0.1 mm later. The magnet stays 0.1 mm or more from the sensor wall.
+- The wheel and the trigger are 0.3 mm or more from each fixed printed part at rest.
 - The moving leg of the trigger spring does not touch the housing. The resting leg does not touch the trigger.
 - The moving leg of the wheel spring does not touch the ring or the housing. The resting leg does not touch the wheel.
 - Each leg of each spring presses on its two stops. A leg that opens by 2 degrees towards its free position intersects both stops.
+- A turn of 4 degrees of the wheel or the trigger, to each side, pushes one leg towards the other leg. The other leg stays free of the moving part.
+- The seat winds each spring in the winding direction of its coil, by the preload angle. The check calculates this from the leg positions.
+- The preload plus the travel is inside the largest angle of the catalog, for the wheel, the pull, and the push.
+- Each mandrel is inside the range of the catalog and smaller than the wound coil. The check measures each mandrel on the printed part, at the middle of the coil.
 - The two stops hold the full wire of each leg. This is true at each end of the axial play of the coil and of the moving part.
 - The trigger loop stays 6 mm or more from the grip at full pull.
-- The ring stops the wheel after 0.5 mm of axial play. The magnet to chip gap is 3 mm at most with the wheel pulled out.
+- The ring stops the wheel after 0.5 mm of axial play.
+- Each ring half goes on along the shaft, 2.5 mm off the axis, and then slides to the axis, with no collision. The spring legs are pressed together by 4 degrees each.
+- Each magnet to chip gap is 3 mm at most with the magnet at the far end of its axial play and the board loose in its seat. The check lifts the board and then tilts it around its far end, until the housing stops it.
 - Each sensor wall is 1.2 mm. Each magnet to chip gap is 0.5 mm to 3 mm. Each chip is on the magnet axis.
-- No steel part is within 1 mm of a magnet. The steel parts are the springs, the pin, and the screws.
-- Each board and the USB plug go into the right half on a path with no collision.
+- The housing holds the wheel chip within 0.25 mm of the magnet axis. A board that moves 0.3 mm along its face collides.
+- Each steel part is 3 mm or more from each magnet, at each end of the axial play. The steel parts are the bearings, the springs, the pin, and the screws.
+- Each board and the USB plug go into the right half on a path with no collision. Each sensor board has the plug of its cable on it. Each path is a straight move down of 30 mm and then one straight slide or none. The steps are 1 mm.
 - The closed housing holds each board. A board that moves 1 mm in one of 6 directions collides with a housing half.
-- The closed housing has one sealed cavity that holds the dev board, both sensors, and the inside of the grip.
+- The closed housing has one sealed cavity that holds the dev board and both sensors. The cavity is in the head. No part of it is in the grip.
 - The USB chamber is not a part of the sealed cavity.
 - The gasket groove is one closed loop, 2.5 mm wide. The sealed cavity is inside the loop on the split plane.
-- Each screw is outside the gasket loop. Neighbour screws are 40 mm apart at most.
-- Each button hole is fully in one half, in a flat panel of 2.4 mm to 3.2 mm. A tube with a 1 mm wall fits around each nut.
+- Each screw is outside the gasket loop. Neighbour screws along the gasket are 70 mm apart at most.
+- The seam wall bends by 5 % of the cord squeeze at most over the largest span. The Housing section gives the calculation.
+- No housing screw is in the first 97 mm of the grip. The grip screws have their heads on the right side.
+- The right half holds each peg. A peg that moves 1 mm in one of 4 directions collides with the right half.
+- Each button hole is fully in one half, in a flat panel of 2.4 mm to 3.2 mm. The check measures the panel over the depth of the nut recess. A tube with a 1 mm wall fits around each nut.
 - A socket with a 2 mm wall fits around the USB nut.
-- Each of the 23 inserts has 2 mm of plastic around it. Each housing screw head is inside the outer shape.
-- Each counterbore has 0.8 mm of plastic around the screw head.
+- Each of the 12 inserts has 2 mm of plastic around it. Each housing screw head is inside the outer shape.
+- Each screw well has 0.8 mm of plastic around the screw head.
 - Each ring countersink has a full rim of 0.8 mm.
 - The LED window is 1.2 mm.
 - The wall of the sealed volume is 2.4 mm. The check measures on a mesh and accepts 2.25 mm. The sensor walls, the LED window, the button holes, and the potted tunnel have their own rules.
-- The wheel, both ring halves, the trigger sensor bay with its entry, the fin, and the finger print with no support.
+- The wheel, both ring halves, the trigger sensor bay with its entry, the fin, and the two fingers print with no support. The check tests each finger from the side wall to its tip.
 - For this rule, each layer of 0.2 mm lies on the layer below, on a 45 degree face, or on a bridge of 25 mm at most.
 - The check lets a layer grow by 0.22 mm and ignores a strip below 0.05 mm. So it accepts a face up to about 53 degrees from the vertical and a ledge of 0.25 mm.
 - No section of a housing half has a closed void below 1.5 mm2. A slicer cannot print such a pit.
+
+OCC gives an overlap that is too small for some pairs of solids. So the check calculates each overlap two times and takes the larger value:
+one time with the whole part and one time with a piece of it around the smaller part.
 
 `make render` writes images of the assembly, the sections, and the halves to `build/cad/`.
 
@@ -306,11 +406,13 @@ The check does not test these points:
 - The clip of the retaining ring. The CAD cuts the ring at the edge of the flat side face, so the ring lies on the flat face by construction.
 - The reach of the finger to the trigger.
 - The wires and the USB cable inside the housing.
-- The path of the buttons, the trigger, and the wheel during assembly.
-- The melted pin tips of the wheel sensor board. Without them only the lip holds the board against a lift.
+- The path of the buttons, the trigger, the wheel spring, and the wheel during assembly.
+- The free leg angle of a real spring and its tolerance. The catalog page gives the leg position of 90 degrees.
+- The field at the wheel sensor with the steel bearing 3.6 mm from the magnet.
+- The force of the cord. The value of 0.7 N for each mm is an estimate.
+- The hand. The zone of 97 mm is an estimate for a large hand.
+- The force that holds the grip closed between the head and the two grip screws.
 - The printability of the two housing halves outside the trigger sensor bay, and of the trigger. The supports in this document are a plan.
-- The chamfer on the counterbore rims of the grip.
-- The material of the bearings. A steel bearing has the same shape.
 
 ## Test sequence
 
@@ -328,31 +430,43 @@ Measure before the final print. The CAD uses an estimate for each of these value
 - The thread of the USB receptacle: 15 mm long, with two flats. The panel and the nut use 13.5 mm of it.
 - The plug of the USB cable: 22 mm x 12.4 mm x 6.5 mm. It must pass through the tunnel.
 - The Grove sensor board. The outline, the holes, and the part positions come from the Eagle file. Measure a real board with calipers.
-- The connector of the Grove sensor board: 10.7 mm x 12.3 mm, 5 mm high.
+- The connector of the Grove sensor board: 10.7 mm x 12.3 mm, 5 mm high. The plug of the cable: 10 mm x 5 mm, and 8 mm long beyond the connector with the bend of the wires.
 - The height of the AS5600 chip: 1.75 mm is the maximum of the package.
 - The thickness of the XIAO board: 1.2 mm in the STEP model, 1.6 mm in the KiCad file.
-- The two torsion springs: coil diameter, coil length, free leg angle, and leg length. Cut the legs to 16 mm and 14.5 mm.
-- The fit of the bearing in the cup and of the shaft in the bearing. The CAD has 0.1 mm and 0.05 mm clearance. A plastic bearing has more play than a steel bearing.
-- The axial play of the wheel: 0.5 mm. The magnet gap allows 1.1 mm at most. Use more play if the wheel does not return to center.
+- The two torsion springs: the free leg angle. The seat allows an error of 15 degrees: the trigger spring is then at 91 % of its largest angle at full pull.
+- The fit of the bearing in the cup and of the shaft in the bearing. The CAD has 0.1 mm and 0.05 mm clearance.
+- The axial play of the wheel: 0.5 mm. The magnet gap allows 0.6 mm at most. Use more play if the wheel does not return to center.
 - The fit of the dowel pin in the left half and in the trigger. The CAD has a 3.0 mm hole and a 3.3 mm hole.
 - The fit of the trigger journal in its socket. The CAD has 0.3 mm clearance on the radius.
 
 Design risks:
 
-- The shaft of the wheel is printed as part of the wheel. A printed 8 mm shaft can break along the layers.
+- The shaft of the wheel is printed as part of the wheel. A printed 8 mm shaft can break along the layers. The shaft goes 16.1 mm into the cup.
 - The collar that holds the wheel is 0.6 mm wider than the hole of the ring on each side. A hard pull on the wheel can break it.
 - The bearing shoulder of the cup prints on support. A rough shoulder moves the wheel out and uses a part of the axial play.
 - The LED window is 3 lines of the print under a cone that holds water. Check it in the shower test. Fill the cone with clear epoxy if it leaks.
 - The roof of the trigger sensor bay and the sensor wall are bridges of 21.3 mm and 17.5 mm. Check them for sag on the test print.
 - The end stop of the trigger is a face of 2 mm x 15 mm. Check it for wear on the test print.
-- The torsion springs get a preload of 60 degrees. The stress and the torque are calculated values. Check that the springs do not take a set.
-- The trigger torque of 28 N mm is about 0.7 N at the finger. Use a thicker wire if the trigger feels too light.
+- The torsion springs get a preload of 70 and 75 degrees. The trigger spring is at 79 % of its largest angle at full pull. Check that the springs do not take a set.
+- The wheel needs about 2.2 N at the rim and the trigger about 0.9 N at the finger. Change the angle of the V in `cad/layout.py` if the feel is wrong. A larger V gives less torque.
+- The cut end of a spring leg is sharp. A leg slides on its lug or its prong when the part turns. Remove the burr.
 - The pull face of the trigger is 84.5 mm from the back of the grip. This is for a large hand. If the reach is too long in the test print, reduce `TRIGGER_PULL` or move `LOOP_CENTER` back, and keep 6 mm between the loop and the grip at full pull.
-- The two posts of the upper ring half are 3 mm x 4.5 mm and 10 mm high. The spring presses on them all the time. Check them for creep.
+- The two posts of the upper ring half are 3 mm x 3 mm and 9.1 mm high. The spring presses on each of them with about 5 N all the time. Check them for creep.
 - A rib of the left half and a side of the hub window lie in one plane on each spring leg. Check that the ribs do not catch the legs when the halves close.
-- The USB cable leaves the plug to the rear. It has 24 mm to the back wall for its turn down into the grip. Check this with the real cable.
-- The cable is 300 mm long. The spare length must fit into the grip.
-- The wheel sensor board goes in under the seam wall with a tilt of 6 degrees. Check the path with a real board.
+- The USB cable leaves the plug to the rear. It has 24 mm to the back wall for its turn down to the tunnel. Check this with the real cable.
+- The cable is 300 mm long. The spare length must fit into the USB chamber.
+- The wheel sensor board slides 23 mm with 0.6 mm of room under the seam wall and 0.25 mm at each side. Check the path with a real board and its cable.
+- No screw, pin, or clip holds the wheel sensor board. The finger of the left half holds it when the halves are closed.
+- The finger of the wheel sensor board is a post of 3.4 mm x 10 mm, 28 mm high. Check it for strength on the test print. Its base is 2.5 mm below the terminals of the top button.
+- The trigger has 0.3 mm of axial play to each side. Sand its sides if it rubs on the slot walls.
+- The trigger sensor board has 0.3 mm of clearance at each side. The data sheet of the AS5600 allows 0.25 mm between the magnet axis and the chip centre.
+- The legs of the wheel spring must give 0.5 mm when the upper ring half goes on. Check this step with the real spring.
+- The seam wall above the wheel sensor board is 3.05 mm thick, and 1.55 mm under the groove. It is a flat overhang when the right half prints.
+- The housing has 8 screws. The target was 10 to 12. One more screw on the top edge blocks the straight path of the dev board, and the bottom edge of the head is at the hand.
+- The span of 66.5 mm on the top edge has no test. Check it in the shower test. Add a screw at the middle of the top edge if it leaks.
+- The grip has no screw for 100 mm. The pegs keep the halves in line, but a warped half can leave a gap at the seam of the grip. The hand feels this gap.
+- The 6 wells of the head screws are on the left side of the head. The thumb can reach the two lower wells, which are 5 mm above the grip.
+- The S688ZZ bearing is magnetic. It is 3.6 mm from the wheel magnet. Check the angle signal over a full turn.
 - The trigger sensor board has 47 mm of travel in its bay. Check that it slides with the cable connected.
 - The seam wall has flat overhangs above the board pockets when the right half prints. Check the print quality there.
 - The floor of the gasket groove is 0.9 mm thick at one line above the nut recess of the right back button.
@@ -361,7 +475,18 @@ Design risks:
 
 Purchasing:
 
-- The 688 plastic bearing has no confirmed shop. A full ceramic 688 bearing is a possible replacement.
+- The S688ZZ bearing is a standard part of many bearing shops. This project names no shop for it.
 - DigiKey does not sell these parts in a small quantity: M3 screws, 2 mm silicone O-ring cord, 26 AWG silicone wire, dowel pins. They need a different shop.
-- The two torsion springs are custom parts. A spring maker needs the wire, the outer diameter, the 6.33 coils, the hand, the leg length, and the free leg angle of 60 degrees.
+- The two torsion springs are catalog parts of Gutekunst Federn: T-18584R and T-18459R. The stock, the delivery time, and the shipping cost are not confirmed.
 - The data sheet of the USB-C extension cable does not state its data rate. Test the USB data connection when the cable arrives.
+
+### Findings of the last review that are not fixed
+
+- The pliers that set the spring legs below the upper ring half have about 1 mm of room on each leg.
+- The upper lug of the trigger is 0.1 mm higher than the slot ceiling of the left half. The halves close only because the pin has 0.15 mm of play.
+- On a pull, the spring force acts 6.9 mm outside the pin bearing of the trigger. Friction can take about 30 % of the spring torque.
+- The wheel spring legs must be cut to a length from 18 mm to 19 mm. A leg of 20 mm rubs on the rim of the wheel.
+- The 1.2 mm zone of the wheel sensor wall is a round zone of 9 mm in diameter, not 9.2 mm x 5.9 mm.
+- The checks of the trigger spring do not see the upper lug. A missing lug passes.
+- The thin edge at the mouth of one screw well is 2 mm high, not about 1 mm.
+- Some comments in the CAD code do not follow the comment rules of this project.
