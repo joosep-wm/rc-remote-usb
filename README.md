@@ -6,6 +6,12 @@ The app on that device controls the vehicle.
 
 Code defines each part of the design. `make` builds all outputs into `build/`.
 
+![The remote from the front right](docs/images/view_iso_front_right.png)
+
+![Exploded view](docs/images/exploded.png)
+
+`make render` writes these images and more to `build/cad/`.
+
 ## Design decisions
 
 | Topic | Decision |
@@ -16,7 +22,7 @@ Code defines each part of the design. `make` builds all outputs into `build/`.
 | Sealing | IP65. Each magnet turns outside a closed wall, and its sensor sits inside the wall |
 | USB connector | Standard USB-C receptacle in a recess at the bottom of the grip, potted from behind |
 | USB protocol | Composite device: HID gamepad for the controls, serial port for the status LED and calibration |
-| Electronics | Seeed XIAO RP2040 dev board inside the grip. A custom PCB comes later |
+| Electronics | Seeed XIAO RP2040 dev board inside the head. A custom PCB comes later |
 | Status LED | The RGB LED on the dev board, seen through a thin wall |
 | Housing | FDM print in PETG, 0.4 mm nozzle. ASA is optional |
 | Hosts | Windows, macOS, Linux, Android. iOS is not a target |
@@ -29,19 +35,23 @@ The mechanical design is in [docs/mechanical.md](docs/mechanical.md).
 | --- | --- | --- | --- |
 | `components/` | The component list with the dimensions that the CAD uses | TOML | |
 | `components/` | The cart file and the cart link for DigiKey | Python | `make cart` |
-| `cad/` | The housing, the wheel, and the trigger | build123d | `make cad` |
+| `cad/` | The printed parts and the models of the purchased parts | build123d | `make cad` |
+| `cad/` | The design rule check of the assembly | build123d | `make check` |
+| `cad/` | The images of the assembly | NumPy, Pillow | `make render` |
 | `electrical/` | The wiring between the dev board, the sensors, and the buttons | WireViz | `make harness` |
 | `firmware/` | The firmware for the RP2040 | Rust, Embassy | `make firmware` |
 
 `make cad` writes STEP and STL files to `build/cad/`.
+`make check` tests the assembly against the rules in [docs/mechanical.md](docs/mechanical.md).
+`make render` writes views, sections, and an exploded view to `build/cad/`.
 `make harness` writes the wiring diagram and its BOM to `build/electrical/`.
 
 ## Not done
 
-- The CAD geometry is a placeholder made of boxes and cylinders. It has no ergonomic shape.
-- The housing has no split line, no gasket groove, and no screw bosses.
-- The wheel has no shaft, no bearing seats, and no spring. The trigger has no pivot and no spring.
-- The component list has no springs, no screws, and no gasket.
+- No part is printed. The fits, the supports, and the seal are not tested.
+- Some component dimensions are estimates. See the open points in [docs/mechanical.md](docs/mechanical.md).
+- The CAD has no wires and no cable path inside the housing.
+- The grip is a smooth oval. It has no finger grooves and no texture.
 - The firmware does not read the sensors or the buttons.
 
 ## License
