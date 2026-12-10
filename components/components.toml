@@ -2,11 +2,46 @@
 part = "Seeed XIAO RP2040"
 quantity = 1
 digikey = "1597-102010428-ND"
+pcb_length_mm = 21.0
+pcb_width_mm = 17.8
+pcb_thickness_mm = 1.2
+usb_width_mm = 8.94
+usb_length_mm = 7.3
+usb_height_mm = 3.2
+usb_overhang_mm = 1.0
+shield_length_mm = 11.0
+shield_width_mm = 12.0
+shield_height_mm = 2.0
+shield_from_led_end_mm = 3.0
+led_from_end_mm = 1.5
+led_length_mm = 2.4
+led_width_mm = 2.7
+led_height_mm = 1.1
 
 [angle_sensor]
-part = "AS5600 magnetic angle sensor breakout, 3.3 V"
+part = "Seeed Grove AS5600 magnetic angle sensor board, 101020692"
 quantity = 2
 digikey = "1597-101020692-ND"
+pcb_length_mm = 40.0
+pcb_width_mm = 20.0
+pcb_thickness_mm = 1.6
+chip_from_near_end_mm = 10.0
+chip_length_mm = 4.9
+chip_width_mm = 3.9
+chip_height_mm = 1.75
+hole_diameter_mm = 2.2
+ear_radius_mm = 1.9
+far_holes_from_chip_mm = 20.0
+far_holes_from_centre_line_mm = 10.0
+near_hole_from_chip_mm = 10.0
+notch_radius_mm = 2.4
+connector_near_edge_from_chip_mm = 18.7
+connector_length_mm = 10.7
+connector_width_mm = 12.3
+connector_height_mm = 5.0
+# Each box is x0, x1, y0, y1, height on the connector side. x is from the chip to the near end.
+regulator_box_mm = [-16.1, -13.4, -9.1, -6.1, 1.1]
+switch_box_mm = [-15.4, -11.0, 0.8, 9.3, 3.2]
 
 [magnet]
 part = "Neodymium disc magnet 6x2.5 mm, diametric magnetization"
@@ -16,21 +51,101 @@ thickness_mm = 2.5
 digikey = "469-1075-ND"
 
 [wheel_bearing]
-part = "S688ZZ stainless ball bearing 8x16x5 mm"
+part = "688 plastic ball bearing 8x16x5 mm, POM rings, glass balls, not magnetic"
 quantity = 2
+bore_mm = 8.0
+outer_diameter_mm = 16.0
+width_mm = 5.0
 
 [button]
-part = "Same Sky PB2-M-BK-R-67, IP67 momentary push button, 12 mm panel thread"
+part = "Same Sky PB2-M-BK-R-67, IP67 momentary push button, M12x0.75 panel thread"
 quantity = 3
-thread_diameter_mm = 12.0
 digikey = "2223-PB2-M-BK-R-67-ND"
+# The cutout and the body have one flat. Each flat width is from the flat to the far side of the circle.
+cutout_diameter_mm = 12.0
+cutout_flat_width_mm = 11.6
+panel_thickness_max_mm = 3.5
+body_diameter_mm = 11.85
+body_flat_width_mm = 11.45
+body_length_mm = 11.7
+terminal_length_mm = 3.3
+bezel_diameter_mm = 17.5
+bezel_height_mm = 4.0
+cap_diameter_mm = 11.9
+height_above_panel_mm = 9.9
+nut_diameter_mm = 16.0
+nut_thickness_mm = 2.0
 
 [usb_receptacle]
-part = "Adafruit 6069, USB-C panel-mount extension cable with cap, round nut"
+part = "Adafruit 6069, USB-C panel-mount extension cable with cap, hexagonal nut"
 quantity = 1
 digikey = "1528-6069-ND"
+thread_diameter_mm = 12.0
+thread_flat_width_mm = 11.4
+thread_length_mm = 15.0
+flange_diameter_mm = 18.0
+flange_thickness_mm = 6.0
+overmold_diameter_mm = 11.0
+overmold_length_mm = 10.0
+cable_diameter_mm = 4.8
+nut_across_corners_mm = 20.0
+nut_thickness_mm = 5.5
+plug_length_mm = 22.0
+plug_width_mm = 12.4
+plug_thickness_mm = 6.5
 
 [heat_set_insert]
 part = "E-Z LOK TH-M30-SV, M3 brass heat-set insert, 3.81 mm long"
-quantity = 12
+quantity = 23
 digikey = "5519-TH-M30-SV-ND"
+diameter_mm = 5.59
+length_mm = 3.81
+hole_top_diameter_mm = 5.23
+hole_bottom_diameter_mm = 5.05
+hole_extra_depth_mm = 0.76
+
+[housing_screw]
+part = "M3 x 10 socket head cap screw, ISO 4762, stainless A2"
+quantity = 19
+thread_diameter_mm = 2.9
+length_mm = 10.0
+head_diameter_mm = 5.5
+head_height_mm = 3.0
+
+[ring_screw]
+part = "M3 x 8 countersunk screw, ISO 10642, stainless A2"
+quantity = 4
+thread_diameter_mm = 2.9
+length_mm = 8.0
+head_diameter_mm = 6.0
+head_height_mm = 1.7
+
+[trigger_pin]
+part = "Dowel pin 3 x 18 mm, ISO 2338, stainless"
+quantity = 1
+diameter_mm = 3.0
+length_mm = 18.0
+
+[wheel_spring]
+part = "Torsion spring, 304 stainless, wire 1.0 mm, outer diameter 12 mm, 6.33 coils, right-hand, straight tangent legs of 16 mm, legs open by 60 degrees"
+quantity = 1
+wire_diameter_mm = 1.0
+outer_diameter_mm = 12.0
+# The free legs make a V of this angle around the coil. The seat closes the V until the legs are parallel. This winds the coil.
+free_leg_angle_deg = 60.0
+coils_seated = 6.5
+leg_length_mm = 16.0
+
+[trigger_spring]
+part = "Torsion spring, 304 stainless, wire 0.8 mm, outer diameter 8 mm, 6.33 coils, right-hand, straight tangent legs of 14.5 mm, legs open by 60 degrees"
+quantity = 1
+wire_diameter_mm = 0.8
+outer_diameter_mm = 8.0
+free_leg_angle_deg = 60.0
+coils_seated = 6.5
+leg_length_mm = 14.5
+
+[gasket_cord]
+part = "Silicone O-ring cord, 2 mm, 60 Shore A"
+quantity = 1
+diameter_mm = 2.0

@@ -3,6 +3,12 @@ all: cad harness firmware
 cad:
 	uv run cad/remote.py
 
+check:
+	uv run cad/check.py
+
+render:
+	uv run cad/render.py
+
 harness:
 	mkdir -p build/electrical
 	uv run wireviz electrical/harness.yml -o build/electrical
@@ -13,4 +19,4 @@ cart:
 firmware:
 	cd firmware && cargo build --release
 
-.PHONY: all cad harness cart firmware
+.PHONY: all cad check render harness cart firmware

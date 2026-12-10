@@ -1,0 +1,227 @@
+import numpy as np
+from build123d import Pos
+from PIL import Image
+
+import assembly
+import layout as L
+from layout import box
+
+BACKGROUND = np.array([255, 255, 255], dtype=np.float32)
+MARGIN = 6.0
+BIG = 400.0
+SMALL_TRIANGLE = 8
+
+
+def mesh(shape):
+    # The mesh tolerance is relative to the size of each face.
+    vertices, triangles = shape.tessellate(0.002, 0.2)
+    points = np.array([(v.X, v.Y, v.Z) for v in vertices], dtype=np.float64)
+    return points, np.array(triangles, dtype=np.int64)
+
+
+def camera(forward, up):
+    forward = np.array(forward, dtype=np.float64)
+    forward /= np.linalg.norm(forward)
+    right = np.cross(forward, np.array(up, dtype=np.float64))
+    right /= np.linalg.norm(right)
+    return right, np.cross(right, forward), forward
+
+
+def covered_pixels(corners, depths, first_x, first_y, size):
+    """Pixels inside each triangle. Every triangle gets a window of size x size pixels from its first pixel."""
+    offsets = np.arange(size)
+    pixel_x, pixel_y = np.broadcast_arrays(
+        first_x[:, None, None] + offsets[None, None, :], first_y[:, None, None] + offsets[None, :, None]
+    )
+    centre_x = pixel_x + 0.5
+    centre_y = pixel_y + 0.5
+    a, b, c = corners[:, 0, :, None, None], corners[:, 1, :, None, None], corners[:, 2, :, None, None]
+    area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+    weight_a = ((b[:, 0] - centre_x) * (c[:, 1] - centre_y) - (b[:, 1] - centre_y) * (c[:, 0] - centre_x)) / area
+    weight_b = ((c[:, 0] - centre_x) * (a[:, 1] - centre_y) - (c[:, 1] - centre_y) * (a[:, 0] - centre_x)) / area
+    weight_c = 1 - weight_a - weight_b
+    inside = (weight_a >= -1e-6) & (weight_b >= -1e-6) & (weight_c >= -1e-6)
+    depth = weight_a * depths[:, 0, None, None] + weight_b * depths[:, 1, None, None] + weight_c * depths[:, 2, None, None]
+    triangle = np.broadcast_to(np.arange(len(corners))[:, None, None], inside.shape)
+    return pixel_x[inside], pixel_y[inside], depth[inside], triangle[inside]
+
+
+def draw(meshes, forward, up, scale, cut_depth=None):
+    """Orthographic image of the meshes. Each mesh is (points, triangles, colour)."""
+    right, up, forward = camera(forward, up)
+    all_points = np.concatenate([points for points, _, _ in meshes])
+    screen_x = all_points @ right
+    screen_y = all_points @ up
+    min_x = screen_x.min() - MARGIN
+    max_y = screen_y.max() + MARGIN
+    width = int((screen_x.max() + MARGIN - min_x) * scale)
+    height = int((max_y - screen_y.min() + MARGIN) * scale)
+
+    depth_buffer = np.full(width * height, np.inf)
+    colour_buffer = np.tile(BACKGROUND, (width * height, 1))
+    shade_buffer = np.ones(width * height, dtype=np.float32)
+    part_buffer = np.full(width * height, -1, dtype=np.int64)
+    light = right * 0.35 + up * 0.55 - forward * 0.75
+    light /= np.linalg.norm(light)
+
+    for part_index, (points, triangles, colour) in enumerate(meshes):
+        corners_world = points[triangles]
+        normal = np.cross(corners_world[:, 1] - corners_world[:, 0], corners_world[:, 2] - corners_world[:, 0])
+        normal /= np.linalg.norm(normal, axis=1)[:, None] + 1e-12
+        shade = 0.45 + 0.55 * np.abs(normal @ light)
+        corners = np.stack(
+            [(corners_world @ right - min_x) * scale, (max_y - corners_world @ up) * scale], axis=2
+        )
+        depths = corners_world @ forward
+        flat_area = np.abs(
+            (corners[:, 1, 0] - corners[:, 0, 0]) * (corners[:, 2, 1] - corners[:, 0, 1])
+            - (corners[:, 1, 1] - corners[:, 0, 1]) * (corners[:, 2, 0] - corners[:, 0, 0])
+        )
+        visible = flat_area > 1e-9
+        corners, depths, shade = corners[visible], depths[visible], shade[visible]
+        first = np.floor(corners.min(axis=1)).astype(np.int64)
+        extent = np.ceil(corners.max(axis=1)).astype(np.int64) - first
+        longest = extent.max(axis=1)
+
+        found = []
+        small = longest <= SMALL_TRIANGLE
+        found.append(
+            covered_pixels(corners[small], depths[small], first[small, 0], first[small, 1], SMALL_TRIANGLE + 1)
+            + (shade[small],)
+        )
+        for index in np.nonzero(~small)[0]:
+            found.append(
+                covered_pixels(
+                    corners[index : index + 1],
+                    depths[index : index + 1],
+                    first[index : index + 1, 0],
+                    first[index : index + 1, 1],
+                    longest[index] + 1,
+                )
+                + (shade[index : index + 1],)
+            )
+        for pixel_x, pixel_y, depth, triangle, triangle_shade in found:
+            on_image = (pixel_x >= 0) & (pixel_x < width) & (pixel_y >= 0) & (pixel_y < height)
+            pixel = (pixel_y * width + pixel_x)[on_image]
+            depth = depth[on_image]
+            pixel_shade = triangle_shade[triangle[on_image]]
+            order = np.lexsort((depth, pixel))
+            pixel, depth, pixel_shade = pixel[order], depth[order], pixel_shade[order]
+            nearest = np.ones(len(pixel), dtype=bool)
+            nearest[1:] = pixel[1:] != pixel[:-1]
+            pixel, depth, pixel_shade = pixel[nearest], depth[nearest], pixel_shade[nearest]
+            closer = depth < depth_buffer[pixel]
+            pixel = pixel[closer]
+            depth_buffer[pixel] = depth[closer]
+            shade_buffer[pixel] = pixel_shade[closer]
+            colour_buffer[pixel] = colour
+            part_buffer[pixel] = part_index
+
+    image = colour_buffer * shade_buffer[:, None]
+    depth_image = np.where(np.isinf(depth_buffer), 1e6, depth_buffer).reshape(height, width)
+    part_image = part_buffer.reshape(height, width)
+    image = image.reshape(height, width, 3)
+    if cut_depth is not None:
+        on_cut = np.abs(depth_image - cut_depth) < 0.02
+        image[on_cut] = colour_buffer.reshape(height, width, 3)[on_cut]
+        image[~on_cut & (part_image >= 0)] *= 0.62
+        image[~on_cut & (part_image >= 0)] += 0.38 * 235
+
+    # The second difference of the depth is zero on a flat face at each slope, and large at a step.
+    edge = np.zeros((height, width), dtype=bool)
+    edge[:, 1:-1] |= np.abs(np.diff(depth_image, n=2, axis=1)) > 0.5
+    edge[1:-1, :] |= np.abs(np.diff(depth_image, n=2, axis=0)) > 0.5
+    edge[:, 1:] |= part_image[:, 1:] != part_image[:, :-1]
+    edge[1:, :] |= part_image[1:, :] != part_image[:-1, :]
+    image[edge] *= 0.3
+    return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
+
+
+def meshes_of(parts):
+    return [mesh(shape) + (np.array(assembly.color(name), dtype=np.float32),) for name, shape in parts.items()]
+
+
+def cut(parts, keep):
+    """The part of each solid that is inside the keep box."""
+    result = {}
+    for name, shape in parts.items():
+        piece = shape & keep
+        if piece.volume > 1e-6:
+            result[name] = piece
+    return result
+
+
+def exploded(parts):
+    along_grip = (L.GRIP * Pos(0, 0, -1)).position - (L.GRIP * Pos(0, 0, 0)).position
+    moves = {
+        "housing_left": (0, 75, 0),
+        "button_0": (0, 75, 0),
+        "button_2": (0, 75, 0),
+        "housing_screw": (0, 150, 0),
+        "cord": (0, 22, 0),
+        "trigger_pin": (0, 60, 0),
+        "trigger_spring": (0, 50, 0),
+        "trigger": (0, 38, 0),
+        "trigger_magnet": (0, 30, 0),
+        "trigger_sensor": (-48, 0, 0),
+        "wheel_sensor": (0, 18, 0),
+        "dev_board": (0, 14, 0),
+        "usb_plug": (0, 14, 0),
+        "usb": (along_grip.X * 50, along_grip.Y * 50, along_grip.Z * 50),
+        "bearing_inner": (0, -14, 0),
+        "bearing_outer": (0, -22, 0),
+        "ring_upper": (0, -34, 6),
+        "ring_lower": (0, -34, -6),
+        "ring_screw": (0, -48, 0),
+        "wheel_spring": (0, -52, 0),
+        "wheel_magnet": (0, -28, 0),
+        "wheel": (0, -70, 0),
+    }
+    result = {}
+    for name, shape in parts.items():
+        keys = [key for key in sorted(moves, key=len, reverse=True) if name.startswith(key)]
+        if keys:
+            shape = Pos(*moves[keys[0]]) * shape
+        result[name] = shape
+    return result
+
+
+parts = assembly.parts()
+whole = meshes_of(parts)
+left_only = meshes_of({"housing_left": parts["housing_left"]})
+right_only = meshes_of({"housing_right": parts["housing_right"]})
+left_names = ["housing_left", "button_0", "button_2", "trigger_pin", "usb", "potting"]
+right_names = [name for name in parts if name not in left_names and "housing_screw" not in name]
+right_names = [name for name in right_names if name not in ["wheel", "wheel_magnet", "wheel_spring", "trigger_spring"]]
+left_equipped = meshes_of({name: parts[name] for name in left_names})
+right_equipped = meshes_of({name: parts[name] for name in right_names if "ring" not in name})
+
+seam_y = -L.GROOVE_DEPTH / 2
+seam_cut = cut(parts, box(-BIG, BIG, -BIG, seam_y, -BIG, BIG))
+wheel_detail = box(L.WHEEL_X - 45, L.WHEEL_X, -70, 30, L.WHEEL_Z - 32, L.WHEEL_Z + 30)
+trigger_detail = box(L.PIVOT_X - 45, L.PIVOT_X, -30, 30, L.PIVOT_Z - 50, L.PIVOT_Z + 24)
+
+Z = (0, 0, 1)
+views = {
+    "view_right": (whole, (0, 1, 0), Z, 6, None),
+    "view_left": (whole, (0, -1, 0), Z, 6, None),
+    "view_front": (whole, (-1, 0, 0), Z, 6, None),
+    "view_back": (whole, (1, 0, 0), Z, 6, None),
+    "view_top": (whole, (0, 0, -1), (1, 0, 0), 6, None),
+    "view_bottom": (whole, (0, 0, 1), (1, 0, 0), 6, None),
+    "view_iso_front_right": (whole, (-1, 1, -0.7), Z, 6, None),
+    "view_iso_back_left": (whole, (1, -1, -0.7), Z, 6, None),
+    "exploded": (meshes_of(exploded(parts)), (-1, 0.55, -0.6), Z, 4, None),
+    "section_wheel_axis": (meshes_of(cut(parts, wheel_detail)), (-1, 0, 0), Z, 12, -L.WHEEL_X),
+    "section_trigger_pivot": (meshes_of(cut(parts, trigger_detail)), (-1, 0, 0), Z, 12, -L.PIVOT_X),
+    "section_split_plane": (meshes_of(seam_cut), (0, -1, 0), Z, 8, -seam_y),
+    "half_left_inner": (left_only, (0, 1, 0), Z, 7, None),
+    "half_right_inner": (right_only, (0, -1, 0), Z, 7, None),
+    "half_left_equipped": (left_equipped, (0, 1, 0), Z, 7, None),
+    "half_right_equipped": (right_equipped, (0, -1, 0), Z, 7, None),
+}
+
+L.OUT.mkdir(parents=True, exist_ok=True)
+for name, (meshes, forward, up, scale, cut_depth) in views.items():
+    draw(meshes, forward, up, scale, cut_depth).save(L.OUT / f"{name}.png")
+    print(L.OUT / f"{name}.png")
