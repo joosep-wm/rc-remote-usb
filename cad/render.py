@@ -155,9 +155,11 @@ def exploded(parts):
     along_grip = (L.GRIP * Pos(0, 0, -1)).position - (L.GRIP * Pos(0, 0, 0)).position
     moves = {
         "housing_left": (0, 75, 0),
+        "housing_insert_grip": (0, 75, 0),
         "button_0": (0, 75, 0),
         "button_2": (0, 75, 0),
         "housing_screw": (0, 150, 0),
+        "housing_screw_grip": (0, -150, 0),
         "cord": (0, 22, 0),
         "trigger_pin": (0, 60, 0),
         "trigger_spring": (0, 50, 0),
@@ -190,7 +192,7 @@ parts = assembly.parts()
 whole = meshes_of(parts)
 left_only = meshes_of({"housing_left": parts["housing_left"]})
 right_only = meshes_of({"housing_right": parts["housing_right"]})
-left_names = ["housing_left", "button_0", "button_2", "trigger_pin", "usb", "potting"]
+left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "button_0", "button_2", "trigger_pin", "usb", "potting"]
 right_names = [name for name in parts if name not in left_names and "housing_screw" not in name]
 right_names = [name for name in right_names if name not in ["wheel", "wheel_magnet", "wheel_spring", "trigger_spring"]]
 left_equipped = meshes_of({name: parts[name] for name in left_names})

@@ -9,8 +9,20 @@ OUT = ROOT / "build" / "cad"
 PARTS = tomllib.loads((ROOT / "components" / "components.toml").read_text())
 
 
-def spring_length(part):
-    return (part["coils_seated"] + 1) * part["wire_diameter_mm"]
+def spring_preload(part, opening):
+    """The angle that the seat winds the spring. The legs of the seated spring are opening degrees apart.
+
+    The catalog gives the leg position from a straight line, so the legs of the free spring are 180 - leg_position apart.
+    """
+    return 180 - part["leg_position_deg"] - opening
+
+
+def spring_length(part, opening):
+    return (part["total_coils"] + spring_preload(part, opening) / 360 + 1) * part["wire_diameter_mm"]
+
+
+def spring_outer_radius(part):
+    return part["inner_diameter_mm"] / 2 + part["wire_diameter_mm"]
 
 
 # Axes: X points forward, Y points left, Z points up. The split plane is Y = 0.
@@ -18,6 +30,8 @@ def spring_length(part):
 WALL = 2.4
 SENSOR_WALL = 1.2
 MAGNET_AIR_GAP = 0.5
+# Each steel part stays this far from each magnet, at each end of the axial play.
+MAGNET_STEEL_GAP = 3.0
 FIT = 0.1
 
 # Head. Each outline corner is (x, z, corner radius).
@@ -46,33 +60,29 @@ SEAM_LIP = 1.5
 GASKET_INSET = SEAM_LIP + GROOVE_WIDTH / 2
 GASKET_BEND_RADIUS = 4.0
 SCREW_EDGE = 5.0
-GRIP_SCREW_EDGE = 7.0
 SCREW_KEEPOUT = 6.0
 SCREW_HEAD_SEAT_Y = 6.0
 SCREW_WELL_RADIUS = 3.1
-SCREW_WELL_CHAMFER = 0.8
 SCREW_HOLE_RADIUS = 1.7
 INSERT_HOLE_DEPTH = PARTS["heat_set_insert"]["length_mm"] + PARTS["heat_set_insert"]["hole_extra_depth_mm"] + 0.03
 INSERT_BOSS_RADIUS = PARTS["heat_set_insert"]["hole_top_diameter_mm"] / 2 + WALL
 INSERT_BOSS_DEPTH = INSERT_HOLE_DEPTH + WALL
-# Screw targets in world (x, z). Each one snaps to the line that is SCREW_EDGE inside the seam outline.
-HEAD_SCREW_TARGETS = [
-    (-48.5, 52.5),
-    (-14, 53),
-    (25.5, 53),
-    (48, 47),
-    (61, 28),
-    (59, 10),
-    (52.5, 24.5),
-    (22.5, 14.5),
-    (8, 4),
-    (-49, 5),
-    (-49, 38.5),
-]
-# Screw targets in the grip frame (x, z). Each one snaps to the line that is GRIP_SCREW_EDGE inside the seam outline.
-GRIP_SCREW_TARGETS = [(25, -14), (25, -40), (-25, -18), (-25, -44)]
-# Fixed screw positions in the grip frame (x, z), beside the USB chamber and the USB recess.
-GRIP_SCREWS = [(16.5, -58), (-16.5, -58), (18, -98), (-18, -98)]
+# The gasket loop stays above this height, in the head. The grip is outside the sealed volume.
+SEAL_BOTTOM = 0.0
+# Screw targets in world (x, z). Each one snaps to the line that is SCREW_EDGE inside the seam outline of the head.
+# Their heads are on the left side of the head.
+HEAD_SCREW_TARGETS = [(-41, 53), (25.5, 53), (61, 28), (22.5, 14.5), (8, 4), (-49, 5)]
+# The hand covers the grip from the head to this distance along the grip. No screw is in this zone.
+HAND_WIDTH = 97.0
+# Screw positions in the grip frame (x, z), beside the USB recess. Their heads are on the right side, below the hand.
+GRIP_SCREWS = [(18, -103), (-18, -103)]
+# Pegs of the left half sit in holes of the right half. They hold the two halves in line where no screw is.
+PEG_RADIUS = 2.5
+PEG_LENGTH = 4.0
+PEG_FIT = 0.2
+NOSE_PEG = (59.5, 9.0)
+# Peg positions in the grip frame (x, z).
+GRIP_PEGS = [(19.5, -50), (-19.5, -50)]
 
 # Steering wheel. The wheel frame has its origin on the right face of the head and its Z axis points out.
 WHEEL_X = 34.0
@@ -81,21 +91,26 @@ WHEEL = Pos(WHEEL_X, -HEAD_HALF_WIDTH, WHEEL_Z) * Rot(90, 0, 0)
 WHEEL_RADIUS = 25.0
 WHEEL_TRAVEL = 35.0
 BEARING = PARTS["wheel_bearing"]
+MAGNET = PARTS["magnet"]
 CUP_BORE_RADIUS = BEARING["outer_diameter_mm"] / 2 + FIT / 2
 CUP_DEPTH = 2 * BEARING["width_mm"]
 CUP_RELIEF_RADIUS = 6.5
 CUP_RELIEF_DEPTH = 1.0
-CUP_FLOOR = CUP_DEPTH + CUP_RELIEF_DEPTH
+COLLAR_PLAY = 0.5
+# The bearings are steel. A pull on the wheel moves the magnet towards the inner bearing by the axial play.
+WHEEL_MAGNET_TO_BEARING = MAGNET_STEEL_GAP + COLLAR_PLAY + 0.1
+# The end of the shaft with the magnet turns in a well beyond the bearings.
+CUP_WELL_RADIUS = 4.6
+CUP_FLOOR = CUP_DEPTH + WHEEL_MAGNET_TO_BEARING + MAGNET["thickness_mm"] + MAGNET_AIR_GAP
 DRAIN_WIDTH = 2.0
 DRAIN_DEPTH = 1.0
 CUP_WALL = WALL + DRAIN_DEPTH
 CUP_RADIUS = CUP_BORE_RADIUS + CUP_WALL
 SHAFT_RADIUS = BEARING["bore_mm"] / 2 - FIT / 4
-# The wheel spring slides over the collar.
-COLLAR_RADIUS = PARTS["wheel_spring"]["outer_diameter_mm"] / 2 - PARTS["wheel_spring"]["wire_diameter_mm"] - 0.3
+# The collar lies on the inner ring of the outer bearing. The wheel spring slides over the collar.
+COLLAR_RADIUS = 4.7
 # The collar is a cylinder with a 45 degree cone on the hub side. The cone prints with no support.
 COLLAR_RIM = 0.6
-COLLAR_PLAY = 0.5
 ARBOR_RADIUS = 3.8
 RING_THICKNESS = 5.0
 RING_RADIUS = 18.5
@@ -104,11 +119,13 @@ RING_HOLE_RADIUS = 4.1
 # The pocket has the shape of the collar. The two cones are COLLAR_PLAY apart along the axis.
 RING_POCKET_RADIUS = COLLAR_RADIUS + COLLAR_PLAY
 RING_SPLIT_GAP = 0.2
+# A ring half goes along the shaft this far off the axis, so its hole passes the collar. Then it slides to the axis.
+RING_SLIDE = 2.5
 RING_BOLT_RADIUS = 14.0
 RING_SCREW_ANGLES = [70, -70, 110, -110]
 RING_COUNTERSINK_RADIUS = 3.2
 HUB_RADIUS = 8.0
-HUB_START = 14.5
+HUB_START = 13.5
 WEB_START = 26.5
 WHEEL_WIDTH = 28.0
 WHEEL_GAP = 1.5
@@ -122,16 +139,26 @@ STOP_OUTER_RADIUS = 17.5
 STOP_BLOCK_HEIGHT = 6.0
 RIB_START = RING_THICKNESS + 0.6
 WHEEL_SPRING = PARTS["wheel_spring"]
+# The legs of the seated spring point up. Each leg leans out by this angle, so the legs make a V.
+WHEEL_LEG_LEAN = 10.0
+WHEEL_SPRING_OPENING = 2 * WHEEL_LEG_LEAN
+# The legs of the catalog spring are cut to this length, from the coil.
+WHEEL_LEG_LENGTH = 19.0
 # The shoulder keeps the lower spring leg above the lower end of the wheel prongs when the wheel is pulled out.
 RING_SHOULDER = RIB_START - RING_THICKNESS + COLLAR_PLAY + 0.1
-RING_SHOULDER_RADIUS = 6.5
 WHEEL_SPRING_START = RING_THICKNESS + RING_SHOULDER
-# The legs of the seated spring are parallel and press outward. Each post and each prong has its face on the outer side of a leg.
-WHEEL_LEG_OUTER = WHEEL_SPRING["outer_diameter_mm"] / 2
+# The legs press outward. Each post and each prong has its face on the outer side of a leg.
+WHEEL_LEG_OUTER = spring_outer_radius(WHEEL_SPRING)
+RING_SHOULDER_RADIUS = WHEEL_LEG_OUTER + 0.75
+# The coil turns on this part of the shaft. It is the smallest mandrel of the catalog.
+SPRING_ARBOR_RADIUS = WHEEL_SPRING["mandrel_min_mm"] / 2
+SPRING_ARBOR_START = WHEEL_SPRING_START + 0.5
 SPRING_POST_WIDTH = 3.0
-RING_POST_SPAN = (6.5, 11.0)
+# Each span is along the leg, from the coil. The posts stay clear of the ring screws.
+RING_POST_SPAN = (9.5, 12.5)
 RING_POST_TOP = HUB_START + COLLAR_PLAY + 0.1
-WHEEL_PRONG_START = 13.5
+# The prongs start 1 mm beyond the posts of a ring half that is RING_SLIDE off the axis.
+WHEEL_PRONG_SPAN = (RING_POST_SPAN[1] + RING_SLIDE + 1.0, 22.0)
 
 # Throttle trigger. The trigger frame has its origin on the pivot axis in the split plane.
 PIVOT_X = 36.0
@@ -140,7 +167,7 @@ TRIGGER = Pos(PIVOT_X, 0, PIVOT_Z)
 TRIGGER_PULL = 25.0
 TRIGGER_PUSH = 12.0
 TRIGGER_HALF_WIDTH = 7.0
-SLOT_HALF_WIDTH = 7.5
+SLOT_HALF_WIDTH = 7.3
 SLOT_REAR_X = 12.0
 SLOT_FRONT_X = 53.0
 SLOT_REAR_TOP = 9.5
@@ -156,26 +183,38 @@ SOCKET_RADIUS = JOURNAL_RADIUS + 0.3
 TRIGGER_PLAY = SLOT_HALF_WIDTH - TRIGGER_HALF_WIDTH
 TRIGGER_SPRING = PARTS["trigger_spring"]
 SPRING_POCKET_RADIUS = 5.25
-SPRING_POCKET_FLOOR = -0.7
-# The legs of the seated spring are parallel and press outward. Each lug and each rib has its face on the outer side of a leg.
-TRIGGER_LEG_OUTER = TRIGGER_SPRING["outer_diameter_mm"] / 2
+SPRING_POCKET_FLOOR = 0.1
+# The legs of the seated spring point forward. The upper leg is level and the lower leg points down by this angle.
+TRIGGER_SPRING_OPENING = 15.0
+# The legs of the catalog spring are cut to this length, from the coil.
+TRIGGER_LEG_LENGTH = 14.5
+# The legs press outward. Each lug and each rib has its face on the outer side of a leg.
+TRIGGER_LEG_OUTER = spring_outer_radius(TRIGGER_SPRING)
 # The boss of the left half keeps the upper spring leg below the top of the upper lug when the trigger is at the right.
 SPRING_BOSS_RADIUS = 4.4
 SPRING_BOSS_FACE = TRIGGER_HALF_WIDTH - TRIGGER_PLAY - 0.1
+# The coil turns on a sleeve of the left half around the pin. It is the smallest mandrel of the catalog.
+SPRING_SLEEVE_RADIUS = TRIGGER_SPRING["mandrel_min_mm"] / 2
+SPRING_SLEEVE_END = SPRING_POCKET_FLOOR + TRIGGER_PLAY + 0.3
 TRIGGER_LUG_X = (4.6, 8.0)
 TRIGGER_LUG_THICKNESS = 1.2
+TRIGGER_WINDOW_END = TRIGGER_HUB_RADIUS + 5.0
 # The upper lug is short, because the slot has room above it only in the relief of the left half.
-UPPER_LUG_START = SPRING_POCKET_FLOOR + spring_length(TRIGGER_SPRING) - TRIGGER_SPRING["wire_diameter_mm"] - 0.2
+UPPER_LUG_START = (
+    SPRING_POCKET_FLOOR + spring_length(TRIGGER_SPRING, TRIGGER_SPRING_OPENING) - TRIGGER_SPRING["wire_diameter_mm"] - 0.2
+)
 SPRING_RELIEF_START = UPPER_LUG_START - TRIGGER_PLAY - 0.3
-SPRING_RELIEF_TOP = 7.2
+SPRING_RELIEF_TOP = 7.6
 SPRING_RELIEF_X = (4.5, 9.2)
 TRIGGER_RIB_X = (10.0, 14.5)
 LOWER_RIB_THICKNESS = 3.0
 LOWER_RIB_END = SPRING_POCKET_FLOOR - TRIGGER_PLAY - 0.3
 PIN = PARTS["trigger_pin"]
 PIN_SLIP = 0.15
-PIN_END_Y = -6.3
-PIN_HOLE_DEPTH = 4.4
+# The pin is steel. A move of the trigger to the left moves the magnet towards the pin by the axial play.
+PIN_END_Y = -TRIGGER_HALF_WIDTH - JOURNAL_LENGTH + MAGNET["thickness_mm"] + MAGNET_STEEL_GAP + TRIGGER_PLAY + 0.1
+# The pin lies on the bottom of its hole in the left half.
+PIN_HOLE_DEPTH = PIN_END_Y + PIN["length_mm"] - SLOT_HALF_WIDTH
 LOOP_CENTER = (8.0, -39.0)
 LOOP_OUTER = (34.0, 36.0, 9.0)
 LOOP_INNER = (25.0, 28.0, 6.0)
@@ -186,7 +225,6 @@ TRIGGER_EDGE_RADIUS = 1.8
 
 # Sensors. The frame of a sensor board has its origin under the chip centre, +X to the near end, and +Z to the chip.
 SENSOR = PARTS["angle_sensor"]
-MAGNET = PARTS["magnet"]
 MAGNET_POCKET_RADIUS = MAGNET["diameter_mm"] / 2 + 0.05
 MAGNET_POCKET_DEPTH = MAGNET["thickness_mm"] + 0.1
 SENSOR_FAR_HOLES = [
@@ -202,23 +240,25 @@ WHEEL_BOARD_Y = WHEEL_WALL_INNER_Y + WHEEL_CHIP_GAP + SENSOR["chip_height_mm"]
 # The far end of the wheel board points to the rear and down, into the open part of the cavity.
 WHEEL_BOARD_TURN = 15.0
 WHEEL_BOARD = Pos(WHEEL_X, WHEEL_BOARD_Y, WHEEL_Z) * Rot(90, 0, 0) * Rot(0, 0, WHEEL_BOARD_TURN)
-# The wheel board goes in with its far end lifted by this angle. Then the far end goes down on the pins.
-WHEEL_BOARD_TILT = 6.0
+# The wheel board lies down in the open cavity, this far behind its seat. Then it slides forward under the seam wall.
 WHEEL_BOARD_SLIDE = 23.0
-WHEEL_BOARD_CLEARANCE = 0.3
+# OCC gives an open cavity shell with 0.2 mm here.
+WHEEL_BOARD_CLEARANCE = 0.25
 WHEEL_BOARD_ENTRY = 30.0
-WHEEL_LIP = 0.8
+# The seam wall above the board is thinner by this gap, so the board slides below it.
+WHEEL_SHELF_GAP = 0.6
+# The chip slides to its well in a channel in the back of the cup.
+CHIP_CHANNEL_HALF_WIDTH = SENSOR["chip_length_mm"] / 2 + 0.5
 CHIP_WELL_RADIUS = 4.5
 CHIP_WELL_DEPTH = WALL - SENSOR_WALL
-SOCKET_FLOOR_Y = -SLOT_HALF_WIDTH - JOURNAL_LENGTH
+# The air gap is larger than the axial play of the trigger, so the magnet does not touch the sensor wall.
+SOCKET_FLOOR_Y = -TRIGGER_HALF_WIDTH - JOURNAL_LENGTH - MAGNET_AIR_GAP
 BAY_WALL_Y = SOCKET_FLOOR_Y - SENSOR_WALL
 TRIGGER_BOARD_Y = BAY_WALL_Y - TRIGGER_CHIP_GAP - SENSOR["chip_height_mm"]
 # The far end of the trigger board points up by this angle. The wall under the lower ear stays thick.
 TRIGGER_BOARD_TILT = 7.0
 TRIGGER_BOARD = Pos(PIVOT_X, TRIGGER_BOARD_Y, PIVOT_Z) * Rot(-90, 0, 0) * Rot(0, 0, TRIGGER_BOARD_TILT)
 POST_RADIUS = 2.5
-POST_PIN_RADIUS = SENSOR["hole_diameter_mm"] / 2 - 0.15
-POST_PIN_HEIGHT = 0.9
 BAY_CLEARANCE = 0.3
 BAY_ROOF_LAND = 0.6
 # The roof closes the bay where the housing has no material above it. It stays below the wheel board.
@@ -238,6 +278,12 @@ FINGER_GAP = 0.2
 FINGER_SPAN = (-5.5, 7.5)
 # The part of the finger in the right half is shorter, so its end is inside the cavity outline.
 FINGER_TIP_SPAN = (-5.5, 3.4)
+# The finger of the wheel board, across the board. It stands beside the connector, so the plug of the cable is free.
+WHEEL_FINGER_SPAN = (6.6, 10.0)
+# The finger is long along the board, so it is stiff.
+WHEEL_FINGER_LENGTH = 10.0
+# The toe of the finger lies over the board.
+WHEEL_TOE_LENGTH = 2.2
 
 # Dev board. It sits under the top wall of the right half with the USB socket to the rear.
 XIAO = PARTS["mcu_board"]
@@ -251,9 +297,6 @@ PLUG_TOP = XIAO["pcb_thickness_mm"] + XIAO["usb_height_mm"] / 2 + USB["plug_thic
 XIAO_Z = HEAD_TOP - 2 * GASKET_INSET - 0.3 - PLUG_TOP
 XIAO_PLACE = Pos(XIAO_X, XIAO_Y, XIAO_Z) * Rot(0, 0, 180)
 XIAO_LEDGE = 1.5
-# The plug goes in below the seam wall of the screw, moves up, and moves forward into the socket.
-PLUG_ENTRY = 8.0
-PLUG_DROP = 8.5
 # The window stands upright in the print, so it is 3 lines of a 0.4 mm nozzle.
 LED_WINDOW = 1.2
 LED_WINDOW_BOTTOM = XIAO_Z + XIAO["pcb_thickness_mm"] + XIAO["shield_height_mm"] + 0.3
@@ -284,13 +327,16 @@ USB_PANEL_TOP = USB_PANEL_BOTTOM + USB_PANEL
 USB_RECESS_RADIUS = 13.0
 USB_HOLE_RADIUS = USB["thread_diameter_mm"] / 2 + 0.1
 USB_HOLE_FLAT = USB["thread_flat_width_mm"] + 0.2
-CHAMBER_HALF_DEPTH = 11.0
+CHAMBER_HALF_DEPTH = 14.0
 CHAMBER_HALF_WIDTH = 10.5
-CHAMBER_HEIGHT = 32.0
+# The chamber ends below the head, so the gasket loop of the head goes across the grip above it.
+CHAMBER_HEIGHT = 77.0
 CHAMBER_TOP = USB_PANEL_TOP + CHAMBER_HEIGHT
 TUNNEL_X = (-7.0, 7.0)
 TUNNEL_Y = (3.0, 10.5)
-TUNNEL_TOP = CHAMBER_TOP + 2 * GASKET_INSET + 1.5
+# The grip leans, so the tunnel is longer than the wall that it goes through.
+TUNNEL_TOP = CHAMBER_TOP + 18.0
+POTTING_TOP = CHAMBER_TOP + 10.0
 
 PRINT_VOLUME = 256.0
 
@@ -323,10 +369,15 @@ def sector_points(inner_radius, outer_radius, start_angle, end_angle):
     return outer + inner
 
 
+def prism_xz(points, y0, y1):
+    """Prism along Y. Each point is (x, z). The points go counterclockwise."""
+    face = Plane.XZ * Polygon(*points, align=None)
+    return Pos(0, y1, 0) * extrude(face, amount=y1 - y0)
+
+
 def sector_xz(inner_radius, outer_radius, start_angle, end_angle, y0, y1):
     """Ring sector around the Y axis. Angles run from +Z towards +X."""
-    face = Plane.XZ * Polygon(*sector_points(inner_radius, outer_radius, start_angle, end_angle), align=None)
-    return Pos(0, y1, 0) * extrude(face, amount=y1 - y0)
+    return prism_xz(sector_points(inner_radius, outer_radius, start_angle, end_angle), y0, y1)
 
 
 def sector_xy(inner_radius, outer_radius, start_angle, end_angle, z0, z1):

@@ -3,11 +3,13 @@ import math
 import sys
 
 import numpy as np
+import shapely
 from build123d import GeomType, Plane, Pos, Rot, Solid, Vector, section
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point
 from shapely.geometry import Polygon as ShapelyPolygon
-from shapely.ops import unary_union
+from shapely.geometry import box as rectangle
+from shapely.ops import nearest_points, unary_union
 
 import assembly
 import layout as L
@@ -16,8 +18,22 @@ from layout import box, cyl_y, cyl_z
 from printed import BUTTON_PLACES, to_shapely
 
 TOUCH = 0.05
+# OCC gives an empty result when a face of the cut box lies on a face of the housing. This margin is not a round number.
+NEAR = 1.37
+MOVING_GAP = 0.3
+# The data sheet of the AS5600 allows this distance between the magnet axis and the centre of the chip.
+CHIP_OFFSET = 0.25
+LIFT_STEP = 0.05
+TILT_STEP = 0.05
+# The legs of the wheel spring are pressed together by this angle each when the upper ring half goes on.
+LEG_SQUEEZE = 4.0
 HELD = 0.5
-SCREW_SPACING = 40.0
+SCREW_SPACING = 70.0
+# The 2 mm cord of 60 Shore A presses with about this force on each mm of its length at 25 % squeeze.
+CORD_LOAD = 0.7
+PETG_MODULUS = 2000.0
+# A seam wall between two screws can bend by this part of the squeeze of the cord.
+SQUEEZE_LOSS = 0.05
 INSERT_WALL = 2.0
 COUNTERSINK_RIM = 0.8
 LOOP_GAP = 6.0
@@ -26,7 +42,6 @@ USB_TOOL_WALL = 2.0
 RELAX = 4.0
 WIRE_EDGE = 0.1
 WELL_WALL = 0.8
-STEEL_GAP = 1.0
 PIT_AREA = 1.5
 LAYER = 0.2
 BRIDGE = 25.0
@@ -62,11 +77,16 @@ def mesh_volume(shape):
 
 
 def overlap(a, b):
-    """OCC gives a wrong result for a small solid against a whole housing half, so the large solid is cut down first."""
+    """OCC gives a result that is too small for some pairs, with a whole housing half or with a cut piece of it.
+
+    The larger of the two results counts.
+    """
     small, large = sorted([a, b], key=lambda shape: shape.bounding_box().diagonal)
     low, high = small.bounding_box().min, small.bounding_box().max
-    near = box(low.X - 1, high.X + 1, low.Y - 1, high.Y + 1, low.Z - 1, high.Z + 1)
-    return sum(mesh_volume(solid) for solid in small.intersect(large & near).solids())
+    near = box(low.X - NEAR, high.X + NEAR, low.Y - NEAR, high.Y + NEAR, low.Z - NEAR, high.Z + NEAR)
+    with_whole = sum(mesh_volume(solid) for solid in small.intersect(large).solids())
+    with_piece = sum(mesh_volume(solid) for solid in small.intersect(large & near).solids())
+    return max(with_whole, with_piece)
 
 
 def worst_overlap(moving, fixed, fixed_boxes):
@@ -169,6 +189,15 @@ def overhangs(print_shape):
     return worst
 
 
+def mandrel(shape, z):
+    """The smallest and the largest diameter of the material around the Z axis, on the plane at height z."""
+    outlines = [ShapelyPolygon(ring(face.outer_wire())) for face in section(shape, section_by=Plane.XY.offset(z)).faces()]
+    around_axis = [outline for outline in outlines if outline.contains(Point(0, 0))]
+    core = min(around_axis, key=lambda outline: outline.area)
+    radii = [math.hypot(x, y) for x, y in core.exterior.coords]
+    return 2 * min(radii), 2 * max(radii)
+
+
 def edge_gap(leg, lift, stops):
     """The largest distance from a stop to one of the two edges of the leg. The lift is one wire along the coil axis."""
     edges = [leg & (lift * leg), leg & (lift.inverse() * leg)]
@@ -190,18 +219,28 @@ bay += box(
     -L.BAY_SLIDE, printed.board_far, -bay_reach, bay_reach, printed.bay_back, printed.bay_top + L.BAY_ENTRY_SLOPE
 )
 fin = box(L.FIN_X[0] - 1, L.FIN_X[1] + 1, 0, L.HEAD_HALF_WIDTH, printed.fin_bottom - 1, L.HEAD_TOP)
-finger_base = L.TRIGGER_BOARD * box(
+# Each finger zone goes from the side wall of the left half, across the split plane, to the far side of the board.
+finger_zone = L.TRIGGER_BOARD * box(
     printed.finger_rear - 1,
     printed.finger_front + 1,
     L.FINGER_SPAN[0] - 1,
     L.FINGER_SPAN[1] + 1,
-    printed.split,
+    -printed.pcb,
     printed.split + L.HEAD_HALF_WIDTH,
+)
+wheel_finger_zone = L.WHEEL_BOARD * box(
+    printed.wheel_finger_rear - 1,
+    printed.wheel_toe_end + 1,
+    L.WHEEL_FINGER_SPAN[0] - 1,
+    L.WHEEL_FINGER_SPAN[1] + 1,
+    printed.wheel_split - L.HEAD_HALF_WIDTH,
+    0,
 )
 no_support = {name: assembly.PRINTED[name][1] for name in ["wheel", "ring_upper", "ring_lower"]}
 no_support["trigger bay"] = assembly.OUTER_RIGHT_DOWN * (printed.housing_right & (L.TRIGGER_BOARD * bay))
 no_support["fin of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & fin)
-no_support["finger of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & finger_base)
+no_support["finger of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & finger_zone)
+no_support["wheel board finger of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & wheel_finger_zone)
 for name, print_shape in no_support.items():
     area, height = overhangs(print_shape)
     report(f"the {name} prints with no support", area < 0.5, f"{area:.1f} mm2 of overhang at {height:.1f} mm above its base")
@@ -233,6 +272,8 @@ report("no two parts intersect at rest", not clashes, "; ".join(clashes) or f"{l
 
 # The springs deform, so they are not in the motion checks.
 fixed = {name: shape for name, shape in assembly.FIXED.items() if name not in assembly.SPRINGS}
+housing = {name: parts[name] for name in ["housing_left", "housing_right"]}
+housing_boxes = {name: boxes[name] for name in housing}
 STOP_STEP = 0.5
 motions = [
     ("wheel", assembly.wheel_parts, -L.WHEEL_TRAVEL, L.WHEEL_TRAVEL, assembly.trigger_parts(0)),
@@ -248,8 +289,6 @@ for name, place, low, high, other in motions:
         volume, pair = worst_overlap(place(beyond), obstacles, obstacle_boxes)
         report(f"{name} is stopped at {stop:+.1f} degrees", volume > 0.5, f"{volume:.2f} mm3 at {beyond:+.1f}, {pair}")
 
-housing = {name: parts[name] for name in ["housing_left", "housing_right"]}
-housing_boxes = {name: boxes[name] for name in housing}
 worst_moving = (0.0, "")
 worst_resting = (0.0, "")
 for angle in np.linspace(-L.TRIGGER_PUSH, L.TRIGGER_PULL, 9):
@@ -286,12 +325,77 @@ for name, (legs, stops) in spring_stops.items():
         f"{pressed:.2f} mm3 of overlap when the legs open by {RELAX} degrees",
     )
 
+# The moving part turns by a small angle. A leg that stays in its seat position then intersects it, so the part pushes this leg.
+# The other leg does not intersect the moving part, so it stays on its fixed stop.
+pushes = {"wheel": (assembly.wheel_spring_legs, assembly.wheel_parts), "trigger": (assembly.trigger_spring_legs, assembly.trigger_parts)}
+for name, (legs, place) in pushes.items():
+    # At 0 degrees, "moving" is the leg that a negative angle pushes.
+    seat = legs(0)
+    pushed = []
+    for angle, pushed_leg, other_leg in [(-RELAX, "moving", "resting"), (RELAX, "resting", "moving")]:
+        mover = place(angle)[name]
+        pushed.append((overlap(seat[pushed_leg], mover), overlap(seat[other_leg], mover)))
+    report(
+        f"the {name} pushes one spring leg towards the other leg from each side of the centre",
+        all(moving > TOUCH and resting <= TOUCH for moving, resting in pushed),
+        "; ".join(f"{moving:.2f} mm3 on the pushed leg, {resting:.2f} mm3 on the other leg" for moving, resting in pushed),
+    )
+
+
+def turn(before, after):
+    """The angle from one point to the other around the Z axis, counterclockwise."""
+    return math.degrees(math.atan2(before.X * after.Y - before.Y * after.X, before.X * after.X + before.Y * after.Y))
+
+
+# In the frame of the spring model, the wire runs from the tip of the first leg, around the coil, to the tip of the second leg.
+# The wire of a right-hand coil turns counterclockwise on its way up. A leg that moves on in that sense adds to the coil.
+spring_seats = {
+    "wheel": (L.WHEEL_SPRING, L.WHEEL_LEG_LENGTH, L.WHEEL_LEG_LEAN, L.WHEEL_LEG_LEAN, [L.WHEEL_TRAVEL]),
+    "trigger": (L.TRIGGER_SPRING, L.TRIGGER_LEG_LENGTH, L.TRIGGER_SPRING_OPENING, 0, [L.TRIGGER_PULL, L.TRIGGER_PUSH]),
+}
+# Each mandrel is measured on the printed part, at the middle of the coil. The part has its coil axis on Z.
+sleeve_side = Rot(90, 0, 0) * L.TRIGGER.inverse() * (printed.housing_left & pivot_zone)
+mandrels = {
+    "wheel": mandrel(printed.wheel, L.WHEEL_SPRING_START + L.spring_length(L.WHEEL_SPRING, L.WHEEL_SPRING_OPENING) / 2),
+    "trigger": mandrel(sleeve_side, L.SPRING_POCKET_FLOOR + L.spring_length(L.TRIGGER_SPRING, L.TRIGGER_SPRING_OPENING) / 2),
+}
+for name, (part, leg_length, first_lean, second_lean, travels) in spring_seats.items():
+    free_lean = (180 - part["leg_position_deg"]) / 2
+    free_first, free_second = assembly.purchased.torsion_spring_legs(part, leg_length, free_lean, free_lean)
+    first, second = assembly.purchased.torsion_spring_legs(part, leg_length, first_lean, second_lean)
+    into_coil = turn(first.center(), Vector(first.center().X, 0, 0))
+    out_of_coil = turn(Vector(second.center().X, 0, 0), second.center())
+    right_hand = into_coil > 0 and out_of_coil > 0 and second.center().Z > first.center().Z
+    wound = turn(free_second.center(), second.center()) - turn(free_first.center(), first.center())
+    preload = L.spring_preload(part, first_lean + second_lean)
+    report(
+        f"the seat of the {name} spring winds the {part['winding']}-hand coil",
+        right_hand == (part["winding"] == "right") and wound > 0 and abs(wound - preload) < 0.01,
+        f"the seat winds the free legs by {wound:.1f} degrees",
+    )
+    rate = part["max_torque_nmm"] / part["max_angle_deg"]
+    for travel in travels:
+        angle = preload + travel
+        report(
+            f"the {name} spring stays inside the catalog limit at {travel:.0f} degrees of travel",
+            angle <= part["max_angle_deg"],
+            f"{angle:.0f} of {part['max_angle_deg']:.0f} degrees, {preload * rate:.0f} N mm in the seat,"
+            f" {angle * rate:.0f} of {part['max_torque_nmm']:.0f} N mm at the end",
+        )
+    coil_bore = part["inner_diameter_mm"] * part["total_coils"] / (part["total_coils"] + part["max_angle_deg"] / 360)
+    smallest, largest = mandrels[name]
+    report(
+        f"the mandrel of the {name} spring is inside the catalog range",
+        part["mandrel_min_mm"] <= round(smallest, 3) and round(largest, 3) <= part["mandrel_max_mm"] and largest < coil_bore,
+        f"{smallest:.2f} to {largest:.2f} mm on the printed part, {part['mandrel_min_mm']} to {part['mandrel_max_mm']} mm in the catalog",
+    )
+
 wheel_wire = L.WHEEL_SPRING["wire_diameter_mm"]
 wheel_lift = assembly.moved(L.WHEEL, Pos(0, 0, wheel_wire - WIRE_EDGE))
 worst = (0.0, "")
 for pull in [0, L.COLLAR_PLAY]:
     stops = [parts["ring_upper"], assembly.moved(L.WHEEL, Pos(0, 0, pull)) * parts["wheel"]]
-    for rise in [0, L.HUB_START + pull - L.WHEEL_SPRING_START - L.spring_length(L.WHEEL_SPRING)]:
+    for rise in [0, L.HUB_START + pull - L.WHEEL_SPRING_START - L.spring_length(L.WHEEL_SPRING, L.WHEEL_SPRING_OPENING)]:
         up = assembly.moved(L.WHEEL, Pos(0, 0, rise))
         for leg in assembly.wheel_spring_legs(0).values():
             worst = max(worst, (edge_gap(up * leg, wheel_lift, stops), f"wheel out by {pull} mm, coil up by {rise:.1f} mm"))
@@ -302,7 +406,8 @@ trigger_lift = Pos(0, trigger_wire - WIRE_EDGE, 0)
 worst = (0.0, "")
 for shift in [-L.TRIGGER_PLAY, L.TRIGGER_PLAY]:
     stops = [parts["housing_left"] & pivot_zone, Pos(0, shift, 0) * parts["trigger"]]
-    for rise in [shift, L.SPRING_BOSS_FACE - L.SPRING_POCKET_FLOOR - L.spring_length(L.TRIGGER_SPRING)]:
+    coil_room = L.SPRING_BOSS_FACE - L.SPRING_POCKET_FLOOR - L.spring_length(L.TRIGGER_SPRING, L.TRIGGER_SPRING_OPENING)
+    for rise in [shift, coil_room]:
         for leg in assembly.trigger_spring_legs(0).values():
             gap = edge_gap(Pos(0, rise, 0) * leg, trigger_lift, stops)
             worst = max(worst, (gap, f"trigger at {shift:+.1f} mm, coil at {rise:+.1f} mm"))
@@ -325,29 +430,108 @@ report(
     f"{free_volume:.2f} mm3 before, {past_volume:.2f} mm3 after",
 )
 
+worst = (0.0, "")
+for shift in [-L.TRIGGER_PLAY + 0.05, L.TRIGGER_PLAY - 0.05]:
+    for angle in [-L.TRIGGER_PUSH, 0, L.TRIGGER_PULL]:
+        shifted = {key: Pos(0, shift, 0) * shape for key, shape in assembly.trigger_parts(angle).items()}
+        volume, pair = worst_overlap(shifted, fixed, boxes)
+        worst = max(worst, (volume, f"{pair} at {shift:+.2f} mm and {angle:+.0f} degrees"))
+report(f"the trigger is free over {L.TRIGGER_PLAY:.1f} mm of axial play to each side", worst[0] <= TOUCH, f"{worst[0]:.2f} mm3 {worst[1]}")
+for shift, name in [(-L.TRIGGER_PLAY - 0.1, "housing_right"), (L.TRIGGER_PLAY + 0.1, "housing_left")]:
+    volume = overlap(Pos(0, shift, 0) * parts["trigger"], parts[name])
+    report(f"the slot wall of {name} stops the trigger after {L.TRIGGER_PLAY:.1f} mm", volume > HELD, f"{volume:.2f} mm3 at {shift:+.1f} mm")
+wall_gap = (Pos(0, -L.TRIGGER_PLAY, 0) * parts["trigger_magnet"]).distance_to(parts["housing_right"])
+report("the trigger magnet stays 0.1 mm off the sensor wall at the end of the axial play", wall_gap >= 0.1, f"{wall_gap:.2f} mm")
+
+moving_gaps = []
+for moving, neighbours in [("wheel", ["ring_upper", "ring_lower", "housing_right"]), ("trigger", ["housing_left", "housing_right"])]:
+    for neighbour in neighbours:
+        moving_gaps.append((round(parts[moving].distance_to(parts[neighbour]), 3), f"{moving} and {neighbour}"))
+report(
+    f"each moving printed part is {MOVING_GAP} mm from each fixed printed part",
+    min(moving_gaps)[0] >= MOVING_GAP,
+    f"smallest gap {min(moving_gaps)[0]} mm, {min(moving_gaps)[1]}",
+)
+
+# A ring half comes along the shaft from its end, RING_SLIDE off the axis. Then it slides to the axis.
+# The wheel spring is on the wheel, and its legs lie on the prongs or are pressed together.
+squeezed = assembly.wheel_spring_legs(0, -2 * LEG_SQUEEZE)
+on_wheel = {"wheel": parts["wheel"], "wheel_magnet": parts["wheel_magnet"], "moving leg": squeezed["moving"], "resting leg": squeezed["resting"]}
+on_wheel_boxes = {key: shape.bounding_box() for key, shape in on_wheel.items()}
+for name, side in [("ring_upper", 1), ("ring_lower", -1)]:
+    path = [Pos(0, side * L.RING_SLIDE, -lift) for lift in range(20, 0, -1)]
+    path += [Pos(0, side * slide, 0) for slide in np.arange(L.RING_SLIDE, 0, -0.5)]
+    worst = (0.0, "")
+    for step, move in enumerate(path):
+        volume, pair = worst_overlap({name: assembly.moved(L.WHEEL, move) * parts[name]}, on_wheel, on_wheel_boxes)
+        worst = max(worst, (volume, f"{pair} at step {step}"))
+    report(f"{name} goes on along the shaft, {L.RING_SLIDE} mm off the axis", worst[0] <= TOUCH, f"{worst[0]:.2f} mm3 {worst[1]}, {len(path)} steps")
+
+
+def lifted(place, lift, tilt):
+    """The move of a sensor board that goes away from the sensor wall by the lift and then tilts.
+
+    The far end stays under the toe of the wheel board finger, so the board tilts around the edge of the toe.
+    """
+    edge = printed.wheel_toe_end
+    return assembly.moved(place, Pos(0, 0, -lift) * Pos(edge, 0, 0) * Rot(0, tilt, 0) * Pos(-edge, 0, 0))
+
+
 probe_radius = L.MAGNET["diameter_mm"] / 2
+steel = {key: shape for key, shape in parts.items() if any(key.startswith(kind) for kind in assembly.STEEL)}
+pulled_out = assembly.moved(L.WHEEL, Pos(0, 0, L.COLLAR_PLAY))
+to_left = Pos(0, L.TRIGGER_PLAY, 0)
+to_right = Pos(0, -L.TRIGGER_PLAY, 0)
+# Each sensor has the move of its magnet to each end of the axial play. The last move is away from the chip.
 sensors = [
-    ("wheel", parts["wheel_magnet"], parts["wheel_sensor_chip"], L.WHEEL_X, L.WHEEL_Z),
-    ("trigger", parts["trigger_magnet"], parts["trigger_sensor_chip"], L.PIVOT_X, L.PIVOT_Z),
+    ("wheel", parts["wheel_magnet"], L.WHEEL_BOARD, L.WHEEL_X, L.WHEEL_Z, [Pos(0, 0, 0), pulled_out]),
+    ("trigger", parts["trigger_magnet"], L.TRIGGER_BOARD, L.PIVOT_X, L.PIVOT_Z, [to_right, to_left]),
 ]
-for name, magnet, chip, x, z in sensors:
+for name, magnet, place, x, z, play in sensors:
+    board = parts[f"{name}_sensor"]
+    chip = parts[f"{name}_sensor_chip"]
     gap = magnet.distance_to(chip)
     report(f"{name} magnet to chip gap is 0.5 to 3 mm", 0.5 <= gap <= 3.0, f"{gap:.2f} mm")
-    if name == "wheel":
-        far_gap = gap + L.COLLAR_PLAY
-        report("wheel magnet to chip gap is 3 mm at most with the wheel pulled out", far_gap <= 3.0, f"{far_gap:.2f} mm")
+    # The board is loose in its seat. It lifts until the housing stops it, and then it tilts until the housing stops it.
+    lift = 0.0
+    while worst_overlap({"board": lifted(place, lift + LIFT_STEP, 0) * board}, housing, housing_boxes)[0] <= TOUCH:
+        lift += LIFT_STEP
+    tilt = 0.0
+    while worst_overlap({"board": lifted(place, lift, tilt + TILT_STEP) * board}, housing, housing_boxes)[0] <= TOUCH:
+        tilt += TILT_STEP
+    far_gap = (play[-1] * magnet).distance_to(lifted(place, lift, tilt) * chip)
+    report(
+        f"{name} magnet to chip gap is 3 mm at most at the end of the axial play, with the board loose in its seat",
+        far_gap <= 3.0,
+        f"{far_gap:.2f} mm, board {lift:.2f} mm off its seat and tilted by {tilt:.2f} degrees",
+    )
     ends = sorted([magnet.center().Y, chip.center().Y])
     probe = cyl_y(x, z, probe_radius, ends[0], ends[1])
     wall = material_length(parts["housing_right"], probe, probe_radius)
     report(f"{name} sensor wall is {L.SENSOR_WALL} mm", abs(wall - L.SENSOR_WALL) < 0.01, f"{wall:.3f} mm")
     offset = math.hypot(chip.center().X - magnet.center().X, chip.center().Z - magnet.center().Z)
     report(f"{name} chip is on the magnet axis", offset < 0.05, f"{offset:.3f} mm off")
-    steel = {key: shape for key, shape in parts.items() if any(key.startswith(kind) for kind in assembly.STEEL)}
-    steel_gap, nearest_steel = min((magnet.distance_to(shape), key) for key, shape in steel.items())
-    report(f"no steel part is within {STEEL_GAP} mm of the {name} magnet", steel_gap >= STEEL_GAP, f"{steel_gap:.2f} mm to {nearest_steel}")
+    steel_gap, nearest_steel = min(((move * magnet).distance_to(shape), key) for move in play for key, shape in steel.items())
+    report(
+        f"each steel part is {L.MAGNET_STEEL_GAP} mm from the {name} magnet at each end of the axial play",
+        steel_gap >= L.MAGNET_STEEL_GAP,
+        f"{nearest_steel} is the nearest, {steel_gap:.2f} mm away",
+    )
+
+AXES = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
+off_axis = []
+for axis in ["+x", "-x", "+y", "-y"]:
+    step = [(CHIP_OFFSET + 0.05) * part for part in AXES[axis]]
+    volume, _ = worst_overlap({"board": assembly.moved(L.WHEEL_BOARD, Pos(*step)) * parts["wheel_sensor"]}, housing, housing_boxes)
+    if volume <= TOUCH:
+        off_axis.append(axis)
+report(
+    f"the housing holds the wheel chip within {CHIP_OFFSET} mm of the magnet axis",
+    not off_axis,
+    "; ".join(off_axis) or f"a board that moves {CHIP_OFFSET + 0.05} mm along its face collides",
+)
 
 BOARDS = {"trigger_sensor": L.TRIGGER_BOARD, "wheel_sensor": L.WHEEL_BOARD, "dev_board": L.XIAO_PLACE}
-AXES = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "+z": (0, 0, 1), "-z": (0, 0, -1)}
 seated = {"housing_right": parts["housing_right"]}
 for name, path in assembly.INSERTION.items():
     seated_boxes = {key: shape.bounding_box() for key, shape in seated.items()}
@@ -359,7 +543,8 @@ for name, path in assembly.INSERTION.items():
     report(f"{name} goes in on a free path", worst[0] <= TOUCH, f"{worst[0]:.2f} mm3 {worst[1]}, {len(path)} steps")
     seated |= group
 for name, place in BOARDS.items():
-    group = {key: shape for key, shape in parts.items() if key.startswith(name)}
+    # The plug of the cable does not hold a board.
+    group = {key: shape for key, shape in parts.items() if key.startswith(name) and not key.endswith("_plug")}
     loose = []
     for axis, direction in AXES.items():
         move = assembly.moved(place, Pos(*direction))
@@ -380,10 +565,9 @@ inside_points = {
     "dev board": (dev_board_centre.X, dev_board_centre.Y, dev_board_centre.Z - 3),
     "wheel sensor": xyz(parts["wheel_sensor_chip"].center() + Vector(0, 6, 6)),
     "trigger sensor": xyz(parts["trigger_sensor_chip"].center() + Vector(0, -4, 6)),
-    "grip": xyz((L.GRIP * Pos(0, 0, -30)).position),
 }
 chamber_point = xyz((L.GRIP * Pos(8, -8, L.CHAMBER_TOP - 4)).position)
-sealed = [void for void in voids if void.is_inside(inside_points["grip"])]
+sealed = [void for void in voids if void.is_inside(inside_points["dev board"])]
 report("the closed housing has a sealed cavity", len(sealed) == 1, f"{len(voids)} closed voids")
 if not sealed:
     sys.exit(1)
@@ -391,6 +575,8 @@ cavity = sealed[0]
 for name, point in inside_points.items():
     report(f"the sealed cavity holds the {name}", cavity.is_inside(point), f"cavity {mesh_volume(cavity) / 1000:.0f} cm3")
 report("the USB chamber is outside the sealed cavity", not cavity.is_inside(chamber_point), "potting closes the tunnel")
+lowest = cavity.bounding_box().min.Z
+report("the sealed cavity is in the head", lowest >= L.SEAL_BOTTOM, f"its lowest point is {lowest:.1f} mm above the bottom of the head")
 
 right = parts["housing_right"]
 floors = [
@@ -417,16 +603,82 @@ report("the sealed cavity is inside the gasket loop on the split plane", within,
 at_gasket = [s for s in screws if centre_line.distance(Point(s.X, s.Z)) < L.SCREW_KEEPOUT + 3]
 in_order = sorted(at_gasket, key=lambda s: centre_line.project(Point(s.X, s.Z)))
 spans = [(b - a).length for a, b in zip(in_order, in_order[1:] + in_order[:1])]
-along = [centre_line.project(Point(s.X, s.Z)) for s in in_order]
-paths = [b - a for a, b in zip(along, along[1:] + [along[0] + centre_line.length])]
 report(
-    "neighbour screws along the gasket are at most 40 mm apart",
+    f"neighbour screws along the gasket are at most {SCREW_SPACING:.0f} mm apart",
     max(spans) <= SCREW_SPACING,
-    f"largest span {max(spans):.1f} mm, {len(in_order)} screws, largest gasket path between screws {max(paths):.1f} mm",
+    f"largest span {max(spans):.1f} mm, {len(in_order)} screws",
 )
 
+
+def seam_wall_stiffness(half, point, along):
+    """The second moment of area of the seam wall of one half, for a bend away from the split plane.
+
+    The seam wall is the part of the section that is within the width of the seam from the outline.
+    """
+    edge = nearest_points(printed.head_seam.exterior, Point(point.X, point.Z))[0]
+    outward = Vector(edge.x - point.X, 0, edge.y - point.Z)
+    plane = Plane(origin=(point.X, 0, point.Z), x_dir=outward.normalized(), z_dir=along)
+    outlines = []
+    for face in section(half, section_by=plane).faces():
+        corners = [plane.to_local_coords(corner) for corner in samples(face.outer_wire())]
+        outlines.append(ShapelyPolygon([(corner.X, corner.Y) for corner in corners]).buffer(0))
+    wall = unary_union(outlines).intersection(
+        rectangle(outward.length - 2 * L.GASKET_INSET, -L.HEAD_HALF_WIDTH, outward.length, L.HEAD_HALF_WIDTH)
+    )
+    cell = 0.1
+    low_x, low_y, high_x, high_y = wall.bounds
+    grid_x, grid_y = np.meshgrid(np.arange(low_x, high_x, cell), np.arange(low_y, high_y, cell))
+    filled = grid_y[shapely.contains_xy(wall, grid_x, grid_y)]
+    return ((filled - filled.mean()) ** 2).sum() * cell**2
+
+
+# The seam wall between two screws is a beam on two supports. The cord loads it along its length.
+widest = max(range(len(spans)), key=lambda index: spans[index])
+span_start = in_order[widest]
+span_end = in_order[(widest + 1) % len(in_order)]
+stiffness = min(
+    (seam_wall_stiffness(parts[name], span_start + (span_end - span_start) * part, (span_end - span_start).normalized()), name, part)
+    for name in housing
+    for part in [0.25, 0.5, 0.75]
+)
+bend = 5 * CORD_LOAD * max(spans) ** 4 / (384 * PETG_MODULUS * stiffness[0])
+squeeze = L.PARTS["gasket_cord"]["diameter_mm"] - L.GROOVE_DEPTH
+report(
+    f"the seam wall bends at most {SQUEEZE_LOSS * 100:.0f} % of the cord squeeze over the largest span",
+    bend <= SQUEEZE_LOSS * squeeze,
+    f"{bend:.3f} mm of {squeeze} mm squeeze, weakest section {stiffness[0]:.0f} mm4 in {stiffness[1]} at {stiffness[2] * 100:.0f} % of the span",
+)
+
+hand = []
+for name, shape in parts.items():
+    if name.startswith("housing_screw"):
+        head = shape.bounding_box()
+        along_grip = (L.GRIP.inverse() * Pos(*xyz(shape.center()))).position.Z
+        in_head = head.min.Z >= L.SEAL_BOTTOM
+        below_hand = along_grip + L.SCREW_WELL_RADIUS <= -L.HAND_WIDTH
+        if not in_head and not below_hand:
+            hand.append(f"{name} at {along_grip:.0f} mm along the grip")
+report(
+    f"no housing screw is in the {L.HAND_WIDTH:.0f} mm of the grip that the hand covers",
+    not hand,
+    "; ".join(hand) or f"{len(screws)} screws",
+)
+grip_heads = [shape.center().Y for name, shape in parts.items() if name.startswith("housing_screw_grip")]
+report("the grip screws have their heads on the right side", all(y < 0 for y in grip_heads), f"{len(grip_heads)} screws")
+
+peg = cyl_y(0, 0, L.PEG_RADIUS, -L.PEG_LENGTH, 0)
+loose = []
+for x, z in printed.PEGS:
+    for dx, dz in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        held = overlap(Pos(x + dx, 0, z + dz) * peg, parts["housing_right"])
+        if held < HELD:
+            loose.append(f"peg at ({x:.0f}, {z:.0f}) {held:.2f} mm3")
+report("each peg of the left half is held in its hole of the right half", not loose, "; ".join(loose) or f"{len(printed.PEGS)} pegs")
+
 cutout_radius = L.BUTTON["cutout_diameter_mm"] / 2
-rim = cyl_z(0, 0, cutout_radius + 2.0, -20, 0) - cyl_z(0, 0, cutout_radius + 0.2, -20, 0)
+# The rim goes through the panel to the end of the nut pocket.
+rim_depth = L.PANEL + L.NUT_POCKET_DEPTH
+rim = cyl_z(0, 0, cutout_radius + 2.0, -rim_depth, 0) - cyl_z(0, 0, cutout_radius + 0.2, -rim_depth, 0)
 rim_area = math.pi * ((cutout_radius + 2.0) ** 2 - (cutout_radius + 0.2) ** 2)
 for index, place in enumerate(BUTTON_PLACES):
     in_left = overlap(place * rim, parts["housing_left"]) / rim_area
@@ -459,14 +711,25 @@ well_wall_volume = mesh_volume(well_wall)
 thinnest_wall = (1.0, "")
 thinnest_well = (1.0, "")
 proud = (0.0, "")
-for index, (x, z) in enumerate(printed.SCREWS):
-    filled = overlap(Pos(x, 0, z) * insert_wall, parts["housing_right"]) / insert_wall_volume
-    thinnest_wall = min(thinnest_wall, (filled, f"screw {index} at ({x:.0f}, {z:.0f})"))
-    filled = overlap(Pos(x, 0, z) * well_wall, parts["housing_left"]) / well_wall_volume
-    thinnest_well = min(thinnest_well, (filled, f"screw {index} at ({x:.0f}, {z:.0f})"))
-    screw = parts[f"housing_screw_{index}"]
+# A head screw has its insert in the right half. A grip screw is the other way round.
+flip = Rot(0, 0, 180)
+housing_screws = [
+    (f"head_{index}", x, z, "housing_right", "housing_left", Pos(x, 0, z))
+    for index, (x, z) in enumerate(printed.HEAD_SCREWS)
+]
+housing_screws += [
+    (f"grip_{index}", x, z, "housing_left", "housing_right", Pos(x, 0, z) * flip)
+    for index, (x, z) in enumerate(printed.GRIP_SCREWS)
+]
+for key, x, z, insert_half, well_half, place in housing_screws:
+    label = f"screw {key} at ({x:.0f}, {z:.0f})"
+    filled = overlap(place * insert_wall, parts[insert_half]) / insert_wall_volume
+    thinnest_wall = min(thinnest_wall, (filled, label))
+    filled = overlap(place * well_wall, parts[well_half]) / well_wall_volume
+    thinnest_well = min(thinnest_well, (filled, label))
+    screw = parts[f"housing_screw_{key}"]
     outside_body = mesh_volume(screw) - overlap(screw, printed.body)
-    proud = max(proud, (outside_body, f"screw {index} at ({x:.0f}, {z:.0f})"))
+    proud = max(proud, (outside_body, label))
 for index, (x, z) in enumerate(printed.RING_SCREWS):
     place = Pos(L.WHEEL_X + x, -L.HEAD_HALF_WIDTH + L.INSERT_HOLE_DEPTH, L.WHEEL_Z + z)
     filled = overlap(place * insert_wall, parts["housing_right"]) / insert_wall_volume
@@ -505,10 +768,10 @@ wet_shells = [outer_shell] + [shell for shell, void in zip(shells[:-1], voids) i
 wet = np.concatenate([surface_points(shell) for shell in wet_shells])
 dry = surface_points(cavity.shells()[0])
 exempt = [(xyz(place.position), 13.0) for place in BUTTON_PLACES]
-exempt.append(((L.WHEEL_X, L.WHEEL_WALL_INNER_Y, L.WHEEL_Z), L.CHIP_WELL_RADIUS + 1.0))
+exempt.append(((L.WHEEL_X, L.WHEEL_WALL_INNER_Y, L.WHEEL_Z), L.CUP_WELL_RADIUS + 2.0))
 exempt.append(((L.PIVOT_X, L.BAY_WALL_Y, L.PIVOT_Z), L.SOCKET_RADIUS + L.WALL))
 exempt.append(((led_x, L.XIAO_Y, L.LED_WINDOW_BOTTOM), L.LED_DIMPLE_RADIUS + L.WALL))
-exempt.append((xyz((L.GRIP * Pos(0, sum(L.TUNNEL_Y) / 2, L.CHAMBER_TOP + 3)).position), 11.0))
+exempt.append((xyz((L.GRIP * Pos(0, sum(L.TUNNEL_Y) / 2, (L.CHAMBER_TOP + L.POTTING_TOP) / 2)).position), 11.0))
 checked = np.ones(len(dry), dtype=bool)
 for centre, radius in exempt:
     checked &= np.linalg.norm(dry - np.array(centre), axis=1) > radius

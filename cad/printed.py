@@ -4,7 +4,6 @@ from build123d import (
     Cone,
     Ellipse,
     Face,
-    GeomType,
     Plane,
     Polygon,
     Pos,
@@ -24,11 +23,12 @@ from build123d import (
 from scipy.interpolate import PchipInterpolator
 from shapely.geometry import Point
 from shapely.geometry import Polygon as ShapelyPolygon
+from shapely.geometry import box as rectangle
 from shapely.geometry.polygon import orient
 from shapely.ops import nearest_points, unary_union
 
 import layout as L
-from layout import box, cyl_y, cyl_z, flatted_cylinder, sector_xy, sector_xz
+from layout import box, cyl_y, cyl_z, flatted_cylinder, prism_xz, sector_xy, sector_xz
 
 INSERT = L.PARTS["heat_set_insert"]
 BIG = 400.0
@@ -154,20 +154,19 @@ def grip_to_world(x, z):
 seam_face = max(section(shell, section_by=Plane.XZ).faces(), key=lambda face: face.area)
 seam = to_shapely(seam_face.outer_wire())
 
-screw_line = seam.buffer(-L.SCREW_EDGE, quad_segs=16).boundary
-grip_screw_line = seam.buffer(-L.GRIP_SCREW_EDGE, quad_segs=16).boundary
-SCREWS = []
+head_seam = seam.intersection(rectangle(-BIG, L.SEAL_BOTTOM, BIG, BIG))
+
+screw_line = head_seam.buffer(-L.SCREW_EDGE, quad_segs=16).boundary
+HEAD_SCREWS = []
 for target in L.HEAD_SCREW_TARGETS:
     snapped = nearest_points(screw_line, Point(target))[0]
-    SCREWS.append((snapped.x, snapped.y))
-for x, z in L.GRIP_SCREW_TARGETS:
-    snapped = nearest_points(grip_screw_line, Point(grip_to_world(x, z)))[0]
-    SCREWS.append((snapped.x, snapped.y))
-SCREWS += [grip_to_world(x, z) for x, z in L.GRIP_SCREWS]
+    HEAD_SCREWS.append((snapped.x, snapped.y))
+GRIP_SCREWS = [grip_to_world(x, z) for x, z in L.GRIP_SCREWS]
+PEGS = [L.NOSE_PEG] + [grip_to_world(x, z) for x, z in L.GRIP_PEGS]
 
 bend = L.GASKET_BEND_RADIUS
-keepouts = unary_union([Point(screw).buffer(L.SCREW_KEEPOUT, quad_segs=16) for screw in SCREWS])
-gasket_region = seam.buffer(-L.GASKET_INSET, quad_segs=16).difference(keepouts)
+keepouts = unary_union([Point(screw).buffer(L.SCREW_KEEPOUT, quad_segs=16) for screw in HEAD_SCREWS])
+gasket_region = head_seam.buffer(-L.GASKET_INSET, quad_segs=16).difference(keepouts)
 gasket_region = largest(gasket_region.buffer(-bend, quad_segs=16).buffer(bend, quad_segs=16))
 gasket_region = gasket_region.buffer(bend, quad_segs=16).buffer(-bend, quad_segs=16)
 
@@ -234,31 +233,26 @@ bay_frame = L.TRIGGER_BOARD * box(
     board_far, board_near + bay_reach - half_board, -bay_reach, bay_reach, bay_back, bay_top + L.BAY_ROOF
 )
 
-# Wheel board pocket, in the frame of the wheel board. The pocket is open up to the seam wall.
+# Wheel board pocket, in the frame of the wheel board. The board slides in along +X, below the seam wall.
 gap = L.WHEEL_BOARD_CLEARANCE
-seam_wall_depth = L.GROOVE_DEPTH + L.WALL
-pocket_top = L.WHEEL_BOARD_Y + seam_wall_depth
-wheel_pocket = box(-L.WHEEL_BOARD_ENTRY + board_far, board_near + gap, -half_board - gap, half_board + gap, pocket_top, 0)
+pocket_top = -pcb - L.WHEEL_SHELF_GAP
+wheel_pocket = box(-L.WHEEL_BOARD_ENTRY + board_far, board_near, -half_board - gap, half_board + gap, pocket_top, 0)
 wheel_pocket += box(-L.WHEEL_BOARD_ENTRY + board_far, L.BAY_EAR_END, -ear_reach - gap, ear_reach + gap, pocket_top, 0)
 wheel_pocket += cyl_z(near_hole_x, near_hole_y, ear_radius + gap, pocket_top, 0)
-wheel_pocket -= box(board_near - L.WHEEL_LIP, board_near + gap, 3.0, half_board + gap, pocket_top, -pcb - gap)
 wheel_pocket = L.WHEEL_BOARD * wheel_pocket
+chip_channel = L.WHEEL_BOARD * box(
+    -L.WHEEL_BOARD_ENTRY,
+    0,
+    -L.CHIP_CHANNEL_HALF_WIDTH,
+    L.CHIP_CHANNEL_HALF_WIDTH,
+    0,
+    L.SENSOR["chip_height_mm"] + L.WHEEL_CHIP_GAP,
+)
 
 xiao_front = L.XIAO_X
 xiao_rear = L.XIAO_X - L.XIAO["pcb_length_mm"]
 xiao_top = L.XIAO_Z + L.XIAO["pcb_thickness_mm"]
 xiao_edge = L.XIAO_Y + L.XIAO["pcb_width_mm"] / 2 + 0.2
-socket_rear = xiao_rear - L.XIAO["usb_overhang_mm"]
-plug_rear = socket_rear - 0.3 - L.USB["plug_length_mm"]
-plug_top = L.XIAO_Z + L.PLUG_TOP
-plug_pocket = box(
-    plug_rear - L.PLUG_ENTRY - 0.5,
-    socket_rear + 2.0,
-    -side,
-    L.XIAO_Y + L.USB["plug_width_mm"] / 2 + 0.3,
-    plug_top - L.USB["plug_thickness_mm"] - 2.0,
-    plug_top + 0.5,
-)
 
 BUTTON_PLACES = [Pos(*position) * Rot(0, -90, 0) for position in L.BACK_BUTTONS] + [Pos(*L.TOP_BUTTON)]
 nut_pocket = cyl_z(0, 0, L.NUT_POCKET_RADIUS, -L.PANEL - L.NUT_POCKET_DEPTH, -L.PANEL)
@@ -266,7 +260,7 @@ nut_pockets = [place * nut_pocket for place in BUTTON_PLACES]
 
 tunnel = L.GRIP * box(*L.TUNNEL_X, *L.TUNNEL_Y, L.CHAMBER_TOP - 0.5, L.TUNNEL_TOP)
 
-pockets = trigger_bay + entry_slope + wheel_pocket + plug_pocket + tunnel
+pockets = trigger_bay + entry_slope + wheel_pocket + tunnel
 for pocket in nut_pockets:
     pockets += pocket
 cavity = inner & (prism(cavity_outline) + pockets)
@@ -286,19 +280,19 @@ keep -= cyl_y(wheel_x, wheel_z, L.CHIP_WELL_RADIUS, L.WHEEL_WALL_INNER_Y, cup_ba
 # Two blocks join the cup to the wall below it and to the seam wall above it, so no narrow pit stays beside the cup.
 keep += box(wheel_x - 10, wheel_x + 9, -side, cup_back, wheel_z - L.CUP_RADIUS - 1.5, wheel_z - 7)
 keep += box(wheel_x - 2, wheel_x + 6, -side, cup_back, wheel_z + 10, wheel_z + L.CUP_RADIUS + 3)
+keep -= chip_channel
 for x, z in RING_SCREWS:
     keep += cyl_y(wheel_x + x, wheel_z + z, L.INSERT_BOSS_RADIUS, -side, -side + L.INSERT_BOSS_DEPTH)
 # A bar joins the cup to the two bosses on each side of it.
 keep += box(wheel_x - 13, wheel_x + 13, -side, -side + L.INSERT_BOSS_DEPTH, wheel_z - 1, wheel_z + 1)
 for x, y in L.SENSOR_FAR_HOLES:
     keep += L.WHEEL_BOARD * cyl_z(x, y, L.POST_RADIUS, 0, wheel_board_back)
-    keep += L.WHEEL_BOARD * cyl_z(x, y, L.POST_PIN_RADIUS, -pcb - L.POST_PIN_HEIGHT, 0)
 # The pad is wider than the board, so it joins the seam wall with no slit.
 keep += L.WHEEL_BOARD * box(
     L.CHIP_WELL_RADIUS + 0.7, board_near + 3, -half_board - 3, half_board + 3, 0, wheel_board_back
 )
 keep += bay_frame
-for x, z in SCREWS:
+for x, z in HEAD_SCREWS:
     keep += cyl_y(x, z, L.INSERT_BOSS_RADIUS, -L.INSERT_BOSS_DEPTH, 0)
     keep += cyl_y(x, z, L.SCREW_WELL_RADIUS + L.WALL, 0, side)
 
@@ -328,6 +322,17 @@ split = -L.TRIGGER_BOARD_Y
 keep += L.TRIGGER_BOARD * box(finger_rear, finger_front, *L.FINGER_SPAN, split, split + side)
 finger = L.TRIGGER_BOARD * box(finger_rear, finger_front, *L.FINGER_TIP_SPAN, -pcb + 0.3, split)
 
+# The finger of the left half stands behind the wheel board when the halves close. Its toe lies over the board.
+wheel_finger_rear = board_far - L.FINGER_GAP - L.WHEEL_FINGER_LENGTH
+wheel_finger_front = board_far - L.FINGER_GAP
+wheel_split = L.WHEEL_BOARD_Y
+wheel_toe_end = board_far + L.WHEEL_TOE_LENGTH
+# The base of the finger and of its toe is a rib from the side wall of the left half, so it prints with no support.
+keep += L.WHEEL_BOARD * box(wheel_finger_rear, wheel_toe_end, *L.WHEEL_FINGER_SPAN, wheel_split - side, wheel_split)
+wheel_finger = box(wheel_finger_rear, wheel_finger_front, *L.WHEEL_FINGER_SPAN, wheel_split, -L.FINGER_GAP)
+wheel_finger += box(wheel_finger_front, wheel_toe_end, *L.WHEEL_FINGER_SPAN, wheel_split, -pcb - L.FINGER_GAP)
+wheel_finger = L.WHEEL_BOARD * wheel_finger
+
 cavity -= keep - trigger_bay
 
 
@@ -337,22 +342,29 @@ def insert_hole(depth):
 
 
 TO_LEFT = Rot(-90, 0, 0)
+TO_RIGHT = Rot(90, 0, 0)
 
 cup_end = -side + L.CUP_DEPTH
 right_cuts = cyl_y(wheel_x, wheel_z, L.CUP_BORE_RADIUS, -side - 1, cup_end)
-right_cuts += cyl_y(wheel_x, wheel_z, L.CUP_RELIEF_RADIUS, cup_end - 0.1, -side + L.CUP_FLOOR)
+right_cuts += cyl_y(wheel_x, wheel_z, L.CUP_RELIEF_RADIUS, cup_end - 0.1, cup_end + L.CUP_RELIEF_DEPTH)
+right_cuts += cyl_y(wheel_x, wheel_z, L.CUP_WELL_RADIUS, cup_end, -side + L.CUP_FLOOR)
 right_cuts += box(
     wheel_x - L.DRAIN_WIDTH / 2,
     wheel_x + L.DRAIN_WIDTH / 2,
     -side - 1,
     -side + L.CUP_FLOOR,
     wheel_z - L.CUP_BORE_RADIUS - L.DRAIN_DEPTH,
-    wheel_z - L.CUP_RELIEF_RADIUS + 0.5,
+    wheel_z - L.CUP_WELL_RADIUS + 0.5,
 )
 for x, z in RING_SCREWS:
     right_cuts += L.WHEEL * Pos(x, z, 0) * insert_hole(L.INSERT_HOLE_DEPTH)
-for x, z in SCREWS:
+for x, z in HEAD_SCREWS:
     right_cuts += Pos(x, 0, z) * TO_LEFT * insert_hole(L.INSERT_HOLE_DEPTH)
+for x, z in GRIP_SCREWS:
+    right_cuts += cyl_y(x, z, L.SCREW_WELL_RADIUS, -side - 5, -L.SCREW_HEAD_SEAT_Y)
+    right_cuts += cyl_y(x, z, L.SCREW_HOLE_RADIUS, -L.SCREW_HEAD_SEAT_Y - 0.1, 0.1)
+for x, z in PEGS:
+    right_cuts += cyl_y(x, z, L.PEG_RADIUS + L.PEG_FIT, -L.PEG_LENGTH - 0.5, 0.1)
 right_cuts += cyl_y(L.PIVOT_X, L.PIVOT_Z, L.SOCKET_RADIUS, L.SOCKET_FLOOR_Y, -L.SLOT_HALF_WIDTH + 0.1)
 dimple_bottom = L.LED_WINDOW_BOTTOM + L.LED_WINDOW
 right_cuts += Pos(led_x, L.XIAO_Y, (dimple_bottom + L.HEAD_TOP) / 2) * Cone(
@@ -364,16 +376,18 @@ left_cuts = cyl_y(
     L.PIVOT_X,
     L.PIVOT_Z,
     L.PIN["diameter_mm"] / 2,
-    L.SPRING_BOSS_FACE - 0.1,
+    L.SPRING_SLEEVE_END - 0.1,
     L.SLOT_HALF_WIDTH + L.PIN_HOLE_DEPTH,
 )
 slot_front_top = L.SLOT_FRONT_TOP - L.PIVOT_Z
 left_cuts += L.TRIGGER * box(
     *L.SPRING_RELIEF_X, L.SPRING_RELIEF_START, L.SLOT_HALF_WIDTH, slot_front_top - 0.1, L.SPRING_RELIEF_TOP
 )
-for x, z in SCREWS:
+for x, z in HEAD_SCREWS:
     left_cuts += cyl_y(x, z, L.SCREW_WELL_RADIUS, L.SCREW_HEAD_SEAT_Y, side + 5)
     left_cuts += cyl_y(x, z, L.SCREW_HOLE_RADIUS, -0.1, L.SCREW_HEAD_SEAT_Y + 0.1)
+for x, z in GRIP_SCREWS:
+    left_cuts += Pos(x, 0, z) * TO_RIGHT * insert_hole(L.INSERT_HOLE_DEPTH)
 
 button_hole = flatted_cylinder(
     L.BUTTON["cutout_diameter_mm"] + 2 * L.BUTTON_HOLE_FIT,
@@ -384,52 +398,51 @@ button_hole = flatted_cylinder(
 button_holes = [place * button_hole for place in BUTTON_PLACES]
 
 trigger_leg = L.TRIGGER_LEG_OUTER
-spring_seat = box(
+# The lower leg points down, so its rib and its lug turn with it around the pivot.
+LOWER_LEG = Rot(0, L.TRIGGER_SPRING_OPENING, 0)
+spring_seat = LOWER_LEG * box(
     *L.TRIGGER_RIB_X, L.LOWER_RIB_END, L.SLOT_HALF_WIDTH, -trigger_leg - L.LOWER_RIB_THICKNESS, -trigger_leg
 )
 spring_seat += box(*L.TRIGGER_RIB_X, L.SPRING_RELIEF_START, L.SLOT_HALF_WIDTH, trigger_leg, slot_front_top)
 spring_seat += cyl_y(0, 0, L.SPRING_BOSS_RADIUS, L.SPRING_BOSS_FACE, L.SLOT_HALF_WIDTH)
+spring_seat += cyl_y(0, 0, L.SPRING_SLEEVE_RADIUS, L.SPRING_SLEEVE_END, L.SPRING_BOSS_FACE)
 spring_seat = L.TRIGGER * spring_seat
+
+pegs = cyl_y(PEGS[0][0], PEGS[0][1], L.PEG_RADIUS, -L.PEG_LENGTH, 0)
+for x, z in PEGS[1:]:
+    pegs += cyl_y(x, z, L.PEG_RADIUS, -L.PEG_LENGTH, 0)
 
 housing = shell - cavity
 for hole in button_holes:
     housing -= hole
 
-housing_left = (housing & box(-BIG, BIG, 0, BIG, -BIG, BIG)) + spring_seat - left_cuts + fin_tip + finger
+housing_left = (housing & box(-BIG, BIG, 0, BIG, -BIG, BIG)) + spring_seat - left_cuts
+housing_left += fin_tip + finger + wheel_finger + pegs
 housing_right = (housing & box(-BIG, BIG, -BIG, 0, -BIG, BIG)) - right_cuts
-
-
-def on_well(edge, x, z):
-    points = [edge.position_at(u) for u in (0, 0.25, 0.5, 0.75)]
-    return all(abs(math.hypot(point.X - x, point.Z - z) - L.SCREW_WELL_RADIUS) < 1e-3 for point in points)
-
-
-# The palm lies on the screw wells of the grip, so each rim has a chamfer.
-for x, z in SCREWS[len(L.HEAD_SCREW_TARGETS) :]:
-    rim = housing_left.edges().filter_by(
-        lambda edge: edge.geom_type != GeomType.LINE and edge.center().Y > L.SCREW_HEAD_SEAT_Y + 0.5 and on_well(edge, x, z)
-    )
-    housing_left = chamfer(rim, L.SCREW_WELL_CHAMFER)
 
 
 shaft_end = -(L.CUP_FLOOR - L.MAGNET_AIR_GAP)
 collar_cone = L.COLLAR_RADIUS - L.ARBOR_RADIUS
 wheel_leg = L.WHEEL_LEG_OUTER
 post_end = wheel_leg + L.SPRING_POST_WIDTH
+# Each leg of the wheel spring leans out, so its post and its prong turn with it around the axis.
+RIGHT_LEG = Rot(0, 0, -L.WHEEL_LEG_LEAN)
+LEFT_LEG = Rot(0, 0, L.WHEEL_LEG_LEAN)
 rib = L.STOP_RIB_HALF_ANGLE
 
 wheel = cyl_z(0, 0, L.SHAFT_RADIUS, shaft_end, 0)
 wheel += cyl_z(0, 0, L.COLLAR_RADIUS, 0, L.COLLAR_RIM)
 wheel += Pos(0, 0, L.COLLAR_RIM + collar_cone / 2) * Cone(L.COLLAR_RADIUS, L.ARBOR_RADIUS, collar_cone)
 wheel += cyl_z(0, 0, L.ARBOR_RADIUS, 0, L.HUB_START)
+wheel += cyl_z(0, 0, L.SPRING_ARBOR_RADIUS, L.SPRING_ARBOR_START, L.HUB_START)
 wheel += cyl_z(0, 0, L.HUB_RADIUS, L.HUB_START, L.WEB_START)
 wheel += cyl_z(0, 0, L.WHEEL_RADIUS, L.WEB_START, L.WHEEL_END)
 wheel += cyl_z(0, 0, L.WHEEL_RADIUS, L.WHEEL_GAP, L.WEB_START) - cyl_z(
     0, 0, L.RIM_INNER_RADIUS, L.WHEEL_GAP, L.WEB_START
 )
 wheel += sector_xy(12, L.RIM_INNER_RADIUS + 0.5, 180 - rib, 180 + rib, L.RIB_START, L.WEB_START)
-wheel += box(wheel_leg, post_end, L.WHEEL_PRONG_START, L.RIM_INNER_RADIUS + 0.5, L.RIB_START, L.WEB_START)
-wheel += box(-post_end, -wheel_leg, L.WHEEL_PRONG_START, L.RIM_INNER_RADIUS + 0.5, L.RIB_START, L.WEB_START)
+wheel += RIGHT_LEG * box(wheel_leg, post_end, *L.WHEEL_PRONG_SPAN, L.RIB_START, L.WEB_START)
+wheel += LEFT_LEG * box(-post_end, -wheel_leg, *L.WHEEL_PRONG_SPAN, L.RIB_START, L.WEB_START)
 wheel -= cyl_z(0, 0, L.MAGNET_POCKET_RADIUS, shaft_end, shaft_end + L.MAGNET_POCKET_DEPTH)
 for x, y in RING_SCREWS:
     wheel -= cyl_z(x, y, 3.2, L.WEB_START - 1, L.WHEEL_END + 1)
@@ -460,8 +473,8 @@ ring += cyl_z(0, 0, L.RING_SHOULDER_RADIUS, L.RING_THICKNESS, shoulder_top) - cy
 )
 
 ring_upper = ring & box(-BIG, BIG, L.RING_SPLIT_GAP / 2, BIG, 0, BIG)
-ring_upper += box(wheel_leg, post_end, *L.RING_POST_SPAN, L.RING_THICKNESS, L.RING_POST_TOP)
-ring_upper += box(-post_end, -wheel_leg, *L.RING_POST_SPAN, L.RING_THICKNESS, L.RING_POST_TOP)
+ring_upper += RIGHT_LEG * box(wheel_leg, post_end, *L.RING_POST_SPAN, L.RING_THICKNESS, L.RING_POST_TOP)
+ring_upper += LEFT_LEG * box(-post_end, -wheel_leg, *L.RING_POST_SPAN, L.RING_THICKNESS, L.RING_POST_TOP)
 
 block_start = rib + L.WHEEL_TRAVEL
 block_end = block_start + L.STOP_BLOCK_ANGLE
@@ -496,10 +509,18 @@ trigger += cyl_y(0, 0, L.TRIGGER_HUB_RADIUS, -half, half)
 trigger += cyl_y(0, 0, L.JOURNAL_RADIUS, -half - L.JOURNAL_LENGTH, -half)
 trigger -= cyl_y(0, 0, L.MAGNET_POCKET_RADIUS, -half - L.JOURNAL_LENGTH, -half - L.JOURNAL_LENGTH + L.MAGNET_POCKET_DEPTH)
 trigger -= cyl_y(0, 0, L.SPRING_POCKET_RADIUS, L.SPRING_POCKET_FLOOR, half + 1)
-# The two sides of the window hold the legs of the spring.
-trigger -= box(0, L.TRIGGER_HUB_RADIUS + 5.0, L.SPRING_POCKET_FLOOR, half + 1, -trigger_leg, trigger_leg)
+# The two sides of the window hold the legs of the spring. The lower side points down with the lower leg.
+lean = math.radians(L.TRIGGER_SPRING_OPENING)
+window_end = L.TRIGGER_WINDOW_END
+window = [
+    (-trigger_leg * math.sin(lean), -trigger_leg * math.cos(lean)),
+    (window_end * math.cos(lean) - trigger_leg * math.sin(lean), -window_end * math.sin(lean) - trigger_leg * math.cos(lean)),
+    (window_end, trigger_leg),
+    (0, trigger_leg),
+]
+trigger -= prism_xz(window, L.SPRING_POCKET_FLOOR, half + 1)
 trigger += sector_xz(L.TRIGGER_HUB_RADIUS - 0.5, L.TRIGGER_STOP_RADIUS, -stop_angle, stop_angle, -half, half)
 lug_end = trigger_leg + L.TRIGGER_LUG_THICKNESS
-trigger += box(*L.TRIGGER_LUG_X, L.SPRING_POCKET_FLOOR, half, -lug_end, -trigger_leg)
+trigger += LOWER_LEG * box(*L.TRIGGER_LUG_X, L.SPRING_POCKET_FLOOR, half, -lug_end, -trigger_leg)
 trigger += box(*L.TRIGGER_LUG_X, L.UPPER_LUG_START, half, trigger_leg, lug_end)
-trigger -= cyl_y(0, 0, L.PIN["diameter_mm"] / 2 + L.PIN_SLIP, L.PIN_END_Y - 0.1, half + 1)
+trigger -= cyl_y(0, 0, L.PIN["diameter_mm"] / 2 + L.PIN_SLIP, L.PIN_END_Y - L.TRIGGER_PLAY - 0.1, half + 1)

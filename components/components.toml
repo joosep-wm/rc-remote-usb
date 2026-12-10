@@ -39,6 +39,10 @@ connector_near_edge_from_chip_mm = 18.7
 connector_length_mm = 10.7
 connector_width_mm = 12.3
 connector_height_mm = 5.0
+# The plug of the Grove cable and the first bend of its wires, beyond the mouth of the connector. This is an estimate.
+plug_length_mm = 8.0
+plug_width_mm = 10.0
+plug_height_mm = 5.0
 # Each box is x0, x1, y0, y1, height on the connector side. x is from the chip to the near end.
 regulator_box_mm = [-16.1, -13.4, -9.1, -6.1, 1.1]
 switch_box_mm = [-15.4, -11.0, 0.8, 9.3, 3.2]
@@ -51,7 +55,7 @@ thickness_mm = 2.5
 digikey = "469-1075-ND"
 
 [wheel_bearing]
-part = "688 plastic ball bearing 8x16x5 mm, POM rings, glass balls, not magnetic"
+part = "S688ZZ stainless steel ball bearing 8x16x5 mm, two metal shields"
 quantity = 2
 bore_mm = 8.0
 outer_diameter_mm = 16.0
@@ -96,7 +100,7 @@ plug_thickness_mm = 6.5
 
 [heat_set_insert]
 part = "E-Z LOK TH-M30-SV, M3 brass heat-set insert, 3.81 mm long"
-quantity = 23
+quantity = 12
 digikey = "5519-TH-M30-SV-ND"
 diameter_mm = 5.59
 length_mm = 3.81
@@ -106,7 +110,7 @@ hole_extra_depth_mm = 0.76
 
 [housing_screw]
 part = "M3 x 10 socket head cap screw, ISO 4762, stainless A2"
-quantity = 19
+quantity = 8
 thread_diameter_mm = 2.9
 length_mm = 10.0
 head_diameter_mm = 5.5
@@ -121,29 +125,54 @@ head_diameter_mm = 6.0
 head_height_mm = 1.7
 
 [trigger_pin]
-part = "Dowel pin 3 x 18 mm, ISO 2338, stainless"
+part = "Dowel pin 3 x 16 mm, ISO 2338, stainless"
 quantity = 1
 diameter_mm = 3.0
-length_mm = 18.0
+length_mm = 16.0
 
+# Both springs are catalog parts of Gutekunst Federn. The values come from the product pages, read on 2026-12-10.
+# The price is the shop price for one piece. The maker and the shop are in Germany.
+# leg_position_deg is the catalog value: 0 is a straight line, 90 is an L, 180 is a U with parallel legs.
+# A load in the winding direction closes the L towards the U.
+# max_torque_nmm and max_angle_deg are the catalog limits Mn and alpha n.
+# The catalog legs are too long for the remote. docs/mechanical.md gives the cut lengths.
 [wheel_spring]
-part = "Torsion spring, 304 stainless, wire 1.0 mm, outer diameter 12 mm, 6.33 coils, right-hand, straight tangent legs of 16 mm, legs open by 60 degrees"
+part = "Gutekunst T-18584R torsion spring, stainless 1.4310, right-hand, wire 1.0 mm, inner diameter 11.5 mm, 5.25 coils, leg position 90 degrees"
+maker = "Gutekunst Federn"
+part_number = "T-18584R"
+url = "https://www.federnshop.com/en/products/torsion_springs/t-18584r.html"
+price_eur = 5.11
 quantity = 1
+winding = "right"
 wire_diameter_mm = 1.0
-outer_diameter_mm = 12.0
-# The free legs make a V of this angle around the coil. The seat closes the V until the legs are parallel. This winds the coil.
-free_leg_angle_deg = 60.0
-coils_seated = 6.5
-leg_length_mm = 16.0
+inner_diameter_mm = 11.5
+total_coils = 5.25
+leg_position_deg = 90.0
+body_length_mm = 6.25
+leg_length_mm = 50.0
+max_torque_nmm = 119.48
+max_angle_deg = 155.45
+mandrel_min_mm = 9.2
+mandrel_max_mm = 10.3
 
 [trigger_spring]
-part = "Torsion spring, 304 stainless, wire 0.8 mm, outer diameter 8 mm, 6.33 coils, right-hand, straight tangent legs of 14.5 mm, legs open by 60 degrees"
+part = "Gutekunst T-18459R torsion spring, stainless 1.4310, right-hand, wire 0.8 mm, inner diameter 7.2 mm, 5.25 coils, leg position 90 degrees"
+maker = "Gutekunst Federn"
+part_number = "T-18459R"
+url = "https://www.federnshop.com/en/products/torsion_springs/t-18459r.html"
+price_eur = 5.11
 quantity = 1
+winding = "right"
 wire_diameter_mm = 0.8
-outer_diameter_mm = 8.0
-free_leg_angle_deg = 60.0
-coils_seated = 6.5
-leg_length_mm = 14.5
+inner_diameter_mm = 7.2
+total_coils = 5.25
+leg_position_deg = 90.0
+body_length_mm = 5.0
+leg_length_mm = 45.0
+max_torque_nmm = 61.92
+max_angle_deg = 125.94
+mandrel_min_mm = 5.8
+mandrel_max_mm = 6.5
 
 [gasket_cord]
 part = "Silicone O-ring cord, 2 mm, 60 Shore A"

@@ -2,7 +2,16 @@ import math
 
 from build123d import Cone, Cylinder, Pos, RegularPolygon, Rot, extrude
 
-from layout import PARTS, SENSOR_FAR_HOLES, SENSOR_NEAR_HOLE, box, cyl_z, flatted_cylinder, spring_length
+from layout import (
+    PARTS,
+    SENSOR_FAR_HOLES,
+    SENSOR_NEAR_HOLE,
+    box,
+    cyl_z,
+    flatted_cylinder,
+    spring_length,
+    spring_outer_radius,
+)
 
 
 def bearing():
@@ -56,6 +65,21 @@ def sensor_board():
     for x0, x1, y0, y1, height in [part["regulator_box_mm"], part["switch_box_mm"]]:
         board += box(x0, x1, y0, y1, -thickness - height, -thickness)
     return board
+
+
+def sensor_plug():
+    """The plug of the cable, in the frame of the sensor board. The mouth of the connector faces the far end of the board."""
+    part = PARTS["angle_sensor"]
+    mouth = -part["connector_near_edge_from_chip_mm"] - part["connector_length_mm"]
+    thickness = part["pcb_thickness_mm"]
+    return box(
+        mouth - part["plug_length_mm"],
+        mouth,
+        -part["plug_width_mm"] / 2,
+        part["plug_width_mm"] / 2,
+        -thickness - part["plug_height_mm"],
+        -thickness,
+    )
 
 
 def dev_board():
@@ -178,23 +202,23 @@ def pin():
     return cyl_z(0, 0, part["diameter_mm"] / 2, 0, part["length_mm"])
 
 
-def torsion_spring_legs(part, opening):
-    """The coil is on Z from z = 0. The opening is the angle between the legs. It is 0 in the seat, where both legs point to -Y.
+def torsion_spring_legs(part, leg_length, first_lean, second_lean):
+    """The coil is on Z from z = 0. Each leg is tangent to the coil. With no lean, both legs point to -Y.
 
-    The coil is right-hand, so a smaller opening winds it. The free spring has an opening of free_leg_angle_deg.
+    Each leg leans out, away from the other leg, by its angle. The coil is right-hand, so a smaller lean winds it.
     """
     wire = part["wire_diameter_mm"]
-    length = spring_length(part)
-    leg_x = part["outer_diameter_mm"] / 2 - wire / 2
-    first = box(leg_x - wire / 2, leg_x + wire / 2, -part["leg_length_mm"], 0, 0, wire)
-    second = box(-leg_x - wire / 2, -leg_x + wire / 2, -part["leg_length_mm"], 0, length - wire, length)
-    return Rot(0, 0, opening / 2) * first, Rot(0, 0, -opening / 2) * second
+    length = spring_length(part, first_lean + second_lean)
+    leg_x = spring_outer_radius(part) - wire / 2
+    first = box(leg_x - wire / 2, leg_x + wire / 2, -leg_length, 0, 0, wire)
+    second = box(-leg_x - wire / 2, -leg_x + wire / 2, -leg_length, 0, length - wire, length)
+    return Rot(0, 0, first_lean) * first, Rot(0, 0, -second_lean) * second
 
 
-def torsion_spring(part):
+def torsion_spring(part, leg_length, first_lean, second_lean):
     wire = part["wire_diameter_mm"]
-    outer_radius = part["outer_diameter_mm"] / 2
-    length = spring_length(part)
-    first, second = torsion_spring_legs(part, 0)
+    outer_radius = spring_outer_radius(part)
+    length = spring_length(part, first_lean + second_lean)
+    first, second = torsion_spring_legs(part, leg_length, first_lean, second_lean)
     coil = cyl_z(0, 0, outer_radius, 0, length) - cyl_z(0, 0, outer_radius - wire, 0, length)
     return coil + first + second
