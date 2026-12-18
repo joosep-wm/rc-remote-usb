@@ -610,7 +610,7 @@ if not sealed:
 cavity = sealed[0]
 for name, point in inside_points.items():
     report(f"the sealed cavity holds the {name}", cavity.is_inside(point), f"cavity {mesh_volume(cavity) / 1000:.0f} cm3")
-report("the USB chamber is outside the sealed cavity", not cavity.is_inside(chamber_point), "potting closes the tunnel")
+report("the USB chamber is outside the sealed cavity", not cavity.is_inside(chamber_point), "the cable seals close the tunnel")
 lowest = cavity.bounding_box().min.Z
 report("the sealed cavity is in the head", lowest >= L.SEAL_BOTTOM, f"its lowest point is {lowest:.1f} mm above the bottom of the head")
 
@@ -684,7 +684,7 @@ stiffness = min(
     for part in [0.25, 0.5, 0.75]
 )
 bend = 5 * CORD_LOAD * max(spans) ** 4 / (384 * PETG_MODULUS * stiffness[0])
-squeeze = L.PARTS["gasket_cord"]["diameter_mm"] - L.GROOVE_DEPTH
+squeeze = L.PARTS["gasket_oring"]["diameter_mm"] - L.GROOVE_DEPTH
 report(
     f"the seam wall bends at most {SQUEEZE_LOSS * 100:.0f} % of the cord squeeze over the largest span",
     bend <= SQUEEZE_LOSS * squeeze,
@@ -818,7 +818,7 @@ exempt = [(xyz(place.position), 13.0) for place in BUTTON_PLACES]
 exempt.append(((L.WHEEL_X, L.WHEEL_WALL_INNER_Y, L.WHEEL_Z), L.CUP_WELL_RADIUS + 2.0))
 exempt.append(((L.PIVOT_X, L.BAY_WALL_Y, L.PIVOT_Z), L.SOCKET_RADIUS + L.WALL))
 exempt.append(((led_x, L.XIAO_Y, L.LED_WINDOW_BOTTOM), L.LED_DIMPLE_RADIUS + L.WALL))
-exempt.append((xyz((L.GRIP * Pos(0, sum(L.TUNNEL_Y) / 2, (L.CHAMBER_TOP + L.POTTING_TOP) / 2)).position), 11.0))
+exempt.append((xyz((L.GRIP * Pos(0, sum(L.TUNNEL_Y) / 2, (L.CHAMBER_TOP + L.CABLE_BORE_TOP) / 2)).position), 11.0))
 checked = np.ones(len(dry), dtype=bool)
 for centre, radius in exempt:
     checked &= np.linalg.norm(dry - np.array(centre), axis=1) > radius

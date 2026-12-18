@@ -20,7 +20,7 @@ Code defines each part of the design. `make` builds the CAD files and the wiring
 | Sensors | One AS5600 magnetic angle sensor for the wheel and one for the trigger |
 | Return to center | A catalog torsion spring returns the wheel to center, and one returns the trigger to neutral |
 | Sealing | The body is IP65. The USB-C port is not IP65. It is at the bottom of the grip, so water does not enter it in normal use. Dry the port before you connect a cable. Each magnet turns outside a closed wall, and its sensor sits inside the wall. All electronics are in the head |
-| USB connector | Small USB-C panel jack with a wire pigtail, spliced to a 90 degree USB-C plug in the dev board. The jack sits in a recess at the bottom of the grip. The chamber behind it can get wet. Potting in the cable tunnel seals the head |
+| USB connector | Small USB-C panel jack with a wire pigtail, spliced to a 90 degree USB-C plug in the dev board. The jack sits in a recess at the bottom of the grip. The chamber behind it can get wet. Two O-rings on the cable, in the cable tunnel, seal the head |
 | USB protocol | Composite device: HID gamepad for the controls, serial port for the status LED and calibration |
 | Electronics | Seeed XIAO RP2040 dev board inside the head. A custom PCB comes later |
 | Status LED | The RGB LED on the dev board, seen through a thin wall |

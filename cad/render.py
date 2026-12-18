@@ -2,9 +2,13 @@ import numpy as np
 from build123d import Compound, Plane, Pos, Solid, Vector
 from PIL import Image
 
+import math
+
 import assembly
 import layout as L
-from layout import box
+import printed
+import purchased
+from layout import box, cyl_z
 
 BACKGROUND = np.array([255, 255, 255], dtype=np.float32)
 MARGIN = 6.0
@@ -194,7 +198,7 @@ parts = assembly.parts()
 whole = meshes_of(parts)
 left_only = meshes_of({"housing_left": parts["housing_left"]})
 right_only = meshes_of({"housing_right": parts["housing_right"]})
-left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "housing_insert_grip_2", "button_0", "button_2", "trigger_pin", "usb", "potting"]
+left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "housing_insert_grip_2", "button_0", "button_2", "trigger_pin", "usb", "cable_seal_0", "cable_seal_1"]
 right_names = [name for name in parts if name not in left_names and "housing_screw" not in name]
 right_names = [name for name in right_names if name not in ["wheel", "wheel_magnet", "wheel_spring", "trigger_spring"]]
 left_equipped = meshes_of({name: parts[name] for name in left_names})
@@ -238,9 +242,12 @@ def named(*prefixes):
     return [name for name in parts if name.startswith(prefixes)]
 
 
-def step(done, groups):
-    """The done parts are pale. Each group of new parts is moved out of its place, with an arrow to its place."""
-    pale = [(points, triangles, 0.35 * colour + 0.65 * 255) for points, triangles, colour in meshes_of({n: parts[n] for n in done})]
+def step(done, groups, keep, removed=()):
+    """The done parts are pale and cut to the keep box. Each group of new parts is moved out of its place, with an arrow to its place."""
+    done_parts = {n: parts[n] for n in done}
+    if keep is not None:
+        done_parts = cut(done_parts, keep)
+    pale = [(points, triangles, 0.35 * colour + 0.65 * 255) for points, triangles, colour in meshes_of(done_parts)]
     moved = {}
     arrows = []
     for names, move in groups:
@@ -250,6 +257,12 @@ def step(done, groups):
         if move.length > 0:
             centre = Compound([parts[name] for name in names]).bounding_box().center()
             arrows.append(arrow(centre + move * 0.75, centre + move * 0.15))
+    for names, move in removed:
+        move = Vector(*move)
+        for name in names:
+            moved[name] = Pos(move) * parts[name]
+        centre = Compound([parts[name] for name in names]).bounding_box().center()
+        arrows.append(arrow(centre + move * 0.15, centre + move * 0.75))
     return pale + meshes_of(moved) + [mesh(shape) + (ARROW,) for shape in arrows]
 
 
@@ -257,10 +270,32 @@ def each(names, move):
     return [([name], move) for name in names]
 
 
+nut_ring = cyl_z(0, 0, L.BUTTON["nut_diameter_mm"] / 2, -L.PANEL - L.BUTTON["nut_thickness_mm"], -L.PANEL)
+nut_ring -= cyl_z(0, 0, L.BUTTON["body_diameter_mm"] / 2, -BIG, BIG)
+parts["toggle_button_nut"] = printed.BUTTON_PLACES[1] * nut_ring
+parts["toggle_button"] = parts["button_1"] - parts["toggle_button_nut"]
+back_corner = box(L.HEAD_BACK - 15, -15, -BIG, BIG, -10, 50)
+trigger_corner = box(L.PIVOT_X - 30, BIG, -BIG, BIG, -BIG, 40)
+crops = {"toggle_button": back_corner, "trigger_done": trigger_corner}
+close_ups = {"toggle_button": 8, "trigger_done": 8, "tie_spring": 12, "wheel_spring": 7, "ring": 7, "cut_thread": 7}
+
+# The thread holds the legs 16.5 mm apart at 15.5 mm from the coil.
+tie_distance = 15.5
+leg_x = L.spring_outer_radius(L.WHEEL_SPRING) - L.WHEEL_SPRING["wire_diameter_mm"] / 2
+tied_lean = math.degrees(math.asin((16.5 / 2 - leg_x) / tie_distance))
+tied_length = L.spring_length(L.WHEEL_SPRING, 2 * tied_lean)
+thread_x = leg_x * math.cos(math.radians(tied_lean)) + tie_distance * math.sin(math.radians(tied_lean)) + 0.8
+thread_y = leg_x * math.sin(math.radians(tied_lean)) - tie_distance * math.cos(math.radians(tied_lean))
+thread = box(-thread_x - 0.4, thread_x + 0.4, thread_y - 0.3, thread_y + 0.3, -0.6, tied_length + 0.6)
+thread -= box(-thread_x, thread_x, -BIG, BIG, -0.2, tied_length + 0.2)
+tied_spring = purchased.torsion_spring(L.WHEEL_SPRING, L.WHEEL_LEG_LENGTH, tied_lean, tied_lean)
+parts["tied_wheel_spring"] = assembly.wheel_spring_place * tied_spring
+parts["thread"] = assembly.wheel_spring_place * thread
+BACK_LEFT = (0.6, -1, -0.5)
 FRONT_LEFT = (-0.6, -1, -0.5)
 FRONT_RIGHT = (-0.6, 1, -0.5)
 right_inserts = named("housing_right", "housing_insert_head", "ring_insert")
-left_jack = named("housing_left", "housing_insert_grip", "trigger_pin", "usb", "potting")
+left_jack = named("housing_left", "housing_insert_grip", "trigger_pin", "usb", "cable_seal")
 left_jack = [name for name in left_jack if name not in ("usb_cable", "usb_joint", "usb_plug")]
 right_sensors = right_inserts + named("trigger_sensor", "wheel_sensor")
 right_buttons = right_sensors + named("button_1", "trigger")
@@ -277,7 +312,7 @@ guide = {
     "grip_inserts": (["housing_left"], each(named("housing_insert_grip"), (0, -25, 0)), FRONT_RIGHT),
     "pin_and_jack": (
         named("housing_left", "housing_insert_grip"),
-        [(["trigger_pin"], (0, -30, 0)), (["usb"], tuple(along_grip * 45)), (["potting"], (0, 0, 0))],
+        [(["trigger_pin"], (0, -30, 0)), (["usb"], tuple(along_grip * 45)), (["cable_seal_0", "cable_seal_1"], tuple(along_grip * 25))],
         FRONT_RIGHT,
     ),
     "sensors": (
@@ -285,7 +320,13 @@ guide = {
         [(named("trigger_sensor"), (-47, 0, 0)), (named("wheel_sensor"), (-23, 0, 0))],
         FRONT_LEFT,
     ),
-    "trigger": (right_sensors, [(named("button_1"), (-35, 0, 0)), (named("trigger"), (0, 35, 0))], FRONT_LEFT),
+    "toggle_button": (
+        right_sensors + ["wire_toggle"],
+        [(["toggle_button"], (-35, 0, 0)), (["toggle_button_nut"], (18, 0, 0))],
+        BACK_LEFT,
+    ),
+    "trigger": (right_sensors + ["button_1"], [(named("trigger"), (0, 35, 0))], FRONT_LEFT),
+    "trigger_done": (right_sensors + ["button_1"], [(named("trigger"), (0, 0, 0))], FRONT_LEFT),
     "left_buttons": (left_jack, [(["button_0"], (-35, 0, 0)), (["button_2"], (0, 0, 35))], FRONT_RIGHT),
     "dev_board": (
         right_buttons,
@@ -297,13 +338,21 @@ guide = {
     "head_screws": (closed, each(named("housing_screw_head"), (0, 25, 0)), FRONT_LEFT),
     "grip_screws": (closed + named("housing_screw_head"), each(named("housing_screw_grip"), (0, -25, 0)), FRONT_RIGHT),
     "bearings": (screwed, [(["bearing_inner", "bearing_outer"], (0, -35, 0))], FRONT_RIGHT),
-    "wheel_spring": (["wheel", "wheel_magnet"], [(["wheel_spring"], (0, 25, 0))], FRONT_LEFT),
-    "ring": (["wheel", "wheel_magnet", "wheel_spring"], [(["ring_upper"], (0, 25, 8)), (["ring_lower"], (0, 25, -8))], FRONT_LEFT),
+    "tie_spring": ([], [(["tied_wheel_spring", "thread"], (0, 0, 0))], FRONT_LEFT),
+    "wheel_spring": (["wheel", "wheel_magnet"], [(["tied_wheel_spring", "thread"], (0, 25, 0))], FRONT_LEFT),
+    "ring": (
+        ["wheel", "wheel_magnet", "tied_wheel_spring", "thread"],
+        [(["ring_upper"], (0, 25, 8)), (["ring_lower"], (0, 25, -8))],
+        FRONT_LEFT,
+    ),
+    "cut_thread": (["wheel", "wheel_magnet", "wheel_spring", "ring_upper", "ring_lower"], [], FRONT_LEFT),
     "wheel": (screwed + named("bearing"), [(wheel_unit, (0, -80, 0))], (-1, 0.5, -0.4)),
     "ring_screws": (screwed + named("bearing") + wheel_unit, each(named("ring_screw"), (0, -25, 0)), FRONT_RIGHT),
 }
 for number, (name, (done, groups, forward)) in enumerate(guide.items(), start=1):
-    views[f"guide/{number:02d}_{name}"] = (step(done, groups), forward, Z, 4, None)
+    scale = close_ups.get(name, 4)
+    removed = [(["thread"], (0, 30, -20))] if name == "cut_thread" else []
+    views[f"guide/{number:02d}_{name}"] = (step(done, groups, crops.get(name), removed), forward, Z, scale, None)
 
 (L.OUT / "guide").mkdir(parents=True, exist_ok=True)
 for name, (meshes, forward, up, scale, cut_depth) in views.items():

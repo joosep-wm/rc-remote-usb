@@ -3,7 +3,7 @@ from build123d import Plane, Pos, Rot, Solid
 import layout as L
 import printed
 import purchased
-from layout import box
+from layout import box, cyl_z
 
 # Print orientation of each printed part: the face that lies on the bed points to -Z.
 OUTER_LEFT_DOWN = Rot(-90, 0, 0)
@@ -22,6 +22,7 @@ PRINTED = {
 
 # The first key that is part of the name gives the colour.
 COLORS = {
+    "thread": (220, 40, 40),
     "chip": (25, 25, 30),
     "sensor_plug": (235, 235, 220),
     "sensor": (30, 120, 70),
@@ -33,7 +34,7 @@ COLORS = {
     "screw": (95, 100, 110),
     "bearing": (120, 130, 145),
     "button": (45, 45, 50),
-    "potting": (150, 110, 70),
+    "cable_seal": (40, 40, 40),
     "usb_plug": (70, 70, 75),
     "usb": (70, 70, 75),
     "dev_board": (30, 90, 160),
@@ -53,7 +54,11 @@ cable_y = sum(L.TUNNEL_Y) / 2
 usb_place = L.GRIP * Pos(0, 0, L.USB_PANEL_TOP)
 usb_cable_top = L.TUNNEL_TOP + 6
 usb = usb_place * purchased.usb_receptacle(L.USB_PANEL, cable_y, usb_cable_top - L.USB_PANEL_TOP)
-potting = L.GRIP * box(*L.TUNNEL_X, *L.TUNNEL_Y, L.CHAMBER_TOP, L.POTTING_TOP) - usb
+cable_seal_height = L.CABLE_SEAL["diameter_mm"]
+cable_seals = [
+    L.GRIP * cyl_z(0, cable_y, L.CABLE_BORE_RADIUS, z - cable_seal_height / 2, z + cable_seal_height / 2) - usb
+    for z in L.CABLE_SEAL_HEIGHTS
+]
 # The legs of the trigger spring point forward. The coil lies on the floor of the pocket.
 trigger_spring_place = L.TRIGGER * Pos(0, L.SPRING_POCKET_FLOOR, 0) * Rot(0, 90, 0) * TO_LEFT
 # The legs of the wheel spring point up. The coil lies on the shoulder of the ring.
@@ -75,7 +80,8 @@ FIXED = {
     "dev_board": L.XIAO_PLACE * purchased.dev_board(),
     "usb_plug": L.XIAO_PLACE * purchased.usb_plug(),
     "usb": usb,
-    "potting": potting,
+    "cable_seal_0": cable_seals[0],
+    "cable_seal_1": cable_seals[1],
     "cord": printed.cord,
     "wheel_spring": wheel_spring_place
     * purchased.torsion_spring(L.WHEEL_SPRING, L.WHEEL_LEG_LENGTH, L.WHEEL_LEG_LEAN, L.WHEEL_LEG_LEAN),
@@ -209,7 +215,7 @@ INSERTION = {
     "dev_board": DOWN + [Pos(0, 0, 0)],
     "usb_plug": DOWN + [Pos(0, 0, 0)],
 }
-SEALING = ["housing_left", "housing_right", "usb", "potting", "cord", "button_0", "button_1", "button_2"]
+SEALING = ["housing_left", "housing_right", "usb", "cable_seal_0", "cable_seal_1", "cord", "button_0", "button_1", "button_2"]
 
 
 def wheel_parts(angle):

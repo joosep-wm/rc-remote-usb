@@ -61,7 +61,7 @@ PALM_NOTCH_WIDTH = 1.2
 PALM_NOTCH_DEPTH = 0.6
 GRIP = Pos(GRIP_TOP_X, 0, 0) * Rot(0, GRIP_ANGLE, 0)
 
-CORD_SECTION = math.pi * (PARTS["gasket_cord"]["diameter_mm"] / 2) ** 2
+CORD_SECTION = math.pi * (PARTS["gasket_oring"]["diameter_mm"] / 2) ** 2
 GROOVE_WIDTH = 2.5
 GROOVE_DEPTH = 1.5
 CORD_WIDTH = CORD_SECTION / GROOVE_DEPTH
@@ -356,7 +356,13 @@ TUNNEL_X = (-3.5, 3.5)
 TUNNEL_Y = (3.0, 9.0)
 # The grip leans, so the tunnel is longer than the wall that it goes through.
 TUNNEL_TOP = CHAMBER_TOP + 18.0
-POTTING_TOP = CHAMBER_TOP + 10.0
+CABLE_SEAL = PARTS["cable_seal"]
+CABLE_SEAL_SQUEEZE = 0.2
+# The two O-rings on the cable seal in a round bore at the chamber end of the tunnel.
+CABLE_BORE_RADIUS = USB["cable_diameter_mm"] / 2 + CABLE_SEAL["diameter_mm"] * (1 - CABLE_SEAL_SQUEEZE)
+CABLE_BORE_TOP = CHAMBER_TOP + 10.0
+# The upper ring closes the bore at its top, so the sealed cavity stays above the bottom of the head.
+CABLE_SEAL_HEIGHTS = (CHAMBER_TOP + 5.0, CABLE_BORE_TOP - CABLE_SEAL["diameter_mm"] / 2)
 USB_CABLE_BEND = 8.0
 # The pigtail of the jack needs this length beyond the joint, for the JST plug that is cut off and for the splice.
 USB_SPLICE_LENGTH = 20.0

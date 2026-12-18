@@ -30,7 +30,7 @@ The grip is outside the sealed volume. It holds only the USB receptacle and its 
 - Each of them carries a diametric magnet that turns in front of a closed wall.
 - The AS5600 sensor sits inside the sealed volume, behind that wall, on the axis of the magnet.
 - The wall between the magnet and the sensor is 1.2 mm thick.
-- The buttons seal with their own O-rings. Potting seals the USB cable.
+- The buttons seal with their own O-rings. Two O-rings seal the USB cable.
 
 ## Steering wheel
 
@@ -259,7 +259,7 @@ The nut sits in a round recess of 18.2 mm in the seam wall. A tube with a 1 mm w
 | Material | PETG. ASA is optional for long use in strong sun. PLA+ is for test prints only |
 | Wall | 2.4 mm, which is 6 lines of a 0.4 mm nozzle |
 | Seam wall | 5.5 mm wide along the seam of the head, and 13.75 mm wide at each screw |
-| Seal | Silicone O-ring cord, 2 mm, in one closed loop of 307 mm around the head |
+| Seal | Silicone O-ring 94 x 2 mm in a groove of 307 mm around the head. The ring stretches 1.8 % and has no joint |
 | Gasket groove | 2.5 mm wide, 1.5 mm deep, in the right half. The left half has a flat face |
 | Grip | Outside the sealed volume. It is solid in the CAD, except for the USB chamber |
 | Fasteners | 9 M3 x 10 cap screws into brass heat-set inserts, outside the gasket loop |
@@ -294,7 +294,7 @@ PETG creeps under a constant load. With one third of the modulus, the wall bends
 ## USB-C port
 
 The port is a small panel jack with a wire pigtail: Adafruit 6153. A 90 degree USB-C plug with a 4-wire pigtail goes into the dev board. A solder joint in the head connects the two pigtails.
-Its position protects it from rain, and potting keeps the sealed volume closed.
+Its position protects it from rain, and two O-rings on the cable keep the sealed volume closed.
 
 - The jack sits at the bottom of the grip and faces down. Its face is 10 mm deep in a round recess of 18 mm. The wall of the recess is a drip edge.
 - The jack has an M11 thread with two flats, a flange of 13.8 mm, and a hex nut of 14 mm across the flats.
@@ -303,7 +303,10 @@ Its position protects it from rain, and potting keeps the sealed volume closed.
 - The space above the panel is a chamber that is outside the sealed volume. It can get wet. It is 13 mm x 18 mm and ends 8 mm below the head.
 - The cable of the jack leaves the chamber through a tunnel in the left half, 3 mm below the seam face. The tunnel is 7 mm x 6 mm and 18 mm long.
 - The tunnel goes below the gasket and ends in the sealed volume of the head.
-- Potting fills the first 10 mm of the tunnel around the cable. This potting is the seal of the cable.
+- The grip seam has no gasket, so water gets into the chamber through the seam. The tunnel is in the left half only, so it is the place for the seal.
+- The first 10 mm of the tunnel is a round bore of 6.9 mm. Two NBR O-rings 4 x 1.5 mm sit on the cable in the bore, 5 mm deep and at the end of the bore. Each ring has 20 % squeeze. You can pull them out again.
+- The bore comes from the cable diameter. The 4.5 mm is an estimate, so measure the pigtail before you print.
+- If the rings leak, epoxy putty fills the bore in their place.
 - Above the tunnel, the cable goes up to the joint. The joint is 18 mm long and 7 mm in diameter.
 - Above the joint, the pigtail of the plug goes up and turns to the plug. The plug turns its cable to the side, towards the left half, above the rows of the other wires. The cable bends with a radius of 8 mm.
 
@@ -396,7 +399,7 @@ It also writes three test pieces. Each one is a cut of a housing half.
 - Each screw well has 0.8 mm of plastic around the screw head.
 - Each ring countersink has a full rim of 0.8 mm.
 - The LED window is 1.2 mm.
-- The wall of the sealed volume is 2.4 mm. The check measures on a mesh and accepts 2.25 mm. The sensor walls, the LED window, the button holes, and the potted tunnel have their own rules.
+- The wall of the sealed volume is 2.4 mm. The check measures on a mesh and accepts 2.25 mm. The sensor walls, the LED window, the button holes, and the sealed tunnel have their own rules.
 - The wheel, both ring halves, the trigger sensor bay with its entry, the fin, and the two fingers print with no support. The check tests each finger from the side wall to its tip.
 - For this rule, each layer of 0.2 mm lies on the layer below, on a 45 degree face, or on a bridge of 25 mm at most.
 - The check lets a layer grow by 0.22 mm and ignores a strip below 0.05 mm. So it accepts a face up to about 53 degrees from the vertical and a ledge of 0.25 mm.
@@ -474,7 +477,7 @@ Checks on the test prints:
 - Shower test:
   - The top edge has no screw for 66.5 mm, and the seam wall bends by 4 % of the cord squeeze there. If it leaks, print the halves again with less warp.
   - The LED window is 3 lines of the print under a cone that holds water. Fill the cone with clear epoxy if it leaks.
-  - The potting is the only seal of the USB cable.
+  - The two O-rings in the tunnel are the only seal of the USB cable. The cable diameter is an estimate.
   - The floor of the gasket groove is 1.4 mm thick at one line above the nut recess of the right back button.
 - Sensors:
   - The S6800ZZ bearing is magnetic and 3.6 mm from the wheel magnet. The data sheet of the AS5600 allows 0.25 mm between the magnet axis and the chip centre, and the trigger sensor board has 0.3 mm of clearance. Check the angle signal over the full travel of the wheel and the trigger.
@@ -482,6 +485,6 @@ Checks on the test prints:
 Purchasing:
 
 - The S6800ZZ bearing is a standard part of many bearing shops. This project names no shop for it.
-- DigiKey does not sell these parts in a small quantity: M3 screws, 2 mm silicone O-ring cord, 26 AWG silicone wire, dowel pins. They need a different shop.
+- DigiKey does not sell these parts in a small quantity: M3 screws, the 94 x 2 mm silicone O-ring, 26 AWG silicone wire, dowel pins. They need a different shop.
 - The two torsion springs are catalog parts of Gutekunst Federn: T-18584R and T-18459R. The stock, the delivery time, and the shipping cost are not confirmed.
 - The 90 degree USB-C plug with a 4-wire pigtail is a generic part from shops such as AliExpress. Its cable must leave the side of the plug, not the top.

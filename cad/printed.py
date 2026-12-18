@@ -282,7 +282,8 @@ BUTTON_PLACES = [Pos(*position) * Rot(0, -90, 0) for position in L.BACK_BUTTONS]
 nut_pocket = cyl_z(0, 0, L.NUT_POCKET_RADIUS, -L.PANEL - L.NUT_POCKET_DEPTH, -L.PANEL)
 nut_pockets = [place * nut_pocket for place in BUTTON_PLACES]
 
-tunnel = L.GRIP * box(*L.TUNNEL_X, *L.TUNNEL_Y, L.CHAMBER_TOP - 0.5, L.TUNNEL_TOP)
+tunnel = L.GRIP * box(*L.TUNNEL_X, *L.TUNNEL_Y, L.CABLE_BORE_TOP, L.TUNNEL_TOP)
+tunnel += L.GRIP * cyl_z(0, sum(L.TUNNEL_Y) / 2, L.CABLE_BORE_RADIUS, L.CHAMBER_TOP - 0.5, L.CABLE_BORE_TOP)
 
 
 pockets = trigger_bay + entry_slope + wheel_pocket + tunnel

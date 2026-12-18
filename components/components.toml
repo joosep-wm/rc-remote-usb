@@ -182,27 +182,28 @@ max_angle_deg = 125.94
 mandrel_min_mm = 5.8
 mandrel_max_mm = 6.5
 
-[gasket_cord]
-part = "Silicone O-ring cord, 2 mm, 60 Shore A"
+# The groove centre line is 307 mm. The ring centre line is 301.6 mm, so the ring stretches 1.8 % into the groove.
+[gasket_oring]
+part = "Silicone O-ring 94 x 2 mm, 60 to 70 Shore A"
 quantity = 1
+inner_diameter_mm = 94.0
 diameter_mm = 2.0
-length_mm = 307.0
 
 [wire]
 part = "Silicone wire, 26 AWG"
 quantity = 1
 
-[potting]
-part = "Potting compound, silicone or epoxy, for the USB cable tunnel"
-quantity = 1
+# Choose the inner diameter 0 to 0.5 mm below the measured diameter of the pigtail cable.
+[cable_seal]
+part = "NBR O-ring 4 x 1.5 mm, 70 Shore A"
+quantity = 2
+inner_diameter_mm = 4.0
+diameter_mm = 1.5
 
 [magnet_glue]
-part = "Glue for the two magnets"
+part = "Cyanoacrylate gel glue for the two magnets"
 quantity = 1
 
-[gasket_glue]
-part = "Glue for the two ends of the gasket cord"
-quantity = 1
 
 # It is not confirmed that the sensor board ships with a Grove cable. Seeed and DigiKey do not list one in the package.
 [grove_cable]
