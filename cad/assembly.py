@@ -1,4 +1,4 @@
-from build123d import Pos, Rot
+from build123d import Plane, Pos, Rot, Solid
 
 import layout as L
 import printed
@@ -28,6 +28,7 @@ COLORS = {
     "magnet": (150, 70, 190),
     "spring": (40, 170, 190),
     "pin": (60, 60, 200),
+    "wire": (225, 195, 60),
     "insert": (205, 165, 60),
     "screw": (95, 100, 110),
     "bearing": (120, 130, 145),
@@ -50,7 +51,8 @@ half = L.TRIGGER_HALF_WIDTH
 shaft_end = -(L.CUP_FLOOR - L.MAGNET_AIR_GAP)
 cable_y = sum(L.TUNNEL_Y) / 2
 usb_place = L.GRIP * Pos(0, 0, L.USB_PANEL_TOP)
-usb = usb_place * purchased.usb_receptacle(L.USB_PANEL, cable_y, L.TUNNEL_TOP - L.USB_PANEL_TOP + 6)
+usb_cable_top = L.TUNNEL_TOP + 6
+usb = usb_place * purchased.usb_receptacle(L.USB_PANEL, cable_y, usb_cable_top - L.USB_PANEL_TOP)
 potting = L.GRIP * box(*L.TUNNEL_X, *L.TUNNEL_Y, L.CHAMBER_TOP, L.POTTING_TOP) - usb
 # The legs of the trigger spring point forward. The coil lies on the floor of the pocket.
 trigger_spring_place = L.TRIGGER * Pos(0, L.SPRING_POCKET_FLOOR, 0) * Rot(0, 90, 0) * TO_LEFT
@@ -92,6 +94,97 @@ for index, (x, z) in enumerate(printed.GRIP_SCREWS):
 for index, (x, y) in enumerate(printed.RING_SCREWS):
     FIXED[f"ring_screw_{index}"] = L.WHEEL * Pos(x, y, L.RING_THICKNESS) * purchased.countersunk_screw()
     FIXED[f"ring_insert_{index}"] = L.WHEEL * Pos(x, y, 0) * purchased.insert(L.INSERT_HOLE_DEPTH)
+
+
+def point(place, x, y, z):
+    position = (place * Pos(x, y, z)).position
+    return (position.X, position.Y, position.Z)
+
+
+def along(start, end, distance):
+    """The point at the distance from the start, on the line to the end."""
+    length = sum((b - a) ** 2 for a, b in zip(start, end)) ** 0.5
+    return tuple(a + (b - a) * distance / length for a, b in zip(start, end))
+
+
+sensor = L.SENSOR
+plug_end = -sensor["connector_near_edge_from_chip_mm"] - sensor["connector_length_mm"] - sensor["plug_length_mm"]
+plug_middle = -sensor["pcb_thickness_mm"] - sensor["plug_height_mm"] / 2
+usb_plug_end = L.XIAO["pcb_length_mm"] + L.XIAO["usb_overhang_mm"] + 0.3 + L.USB_PLUG["plug_length_mm"]
+usb_plug_middle = L.XIAO["pcb_thickness_mm"] + L.XIAO["usb_height_mm"] / 2
+button_end = -L.BUTTON["body_length_mm"] - L.BUTTON["terminal_length_mm"]
+row_z = L.WIRE_ROW_Z
+row_end = L.XIAO_X - L.XIAO["pcb_length_mm"] + 8.0
+# Each route is a list of corner points in world axes, from the part to the dev board.
+wheel_plug = point(L.WHEEL_BOARD, plug_end, 0, plug_middle)
+trigger_plug = point(L.TRIGGER_BOARD, plug_end, 0, plug_middle)
+brake_end = point(printed.BUTTON_PLACES[0], 0, 0, button_end)
+toggle_end = point(printed.BUTTON_PLACES[1], 0, 0, button_end)
+spare_end = point(printed.BUTTON_PLACES[2], 0, 0, button_end)
+usb_plug_exit = point(
+    L.XIAO_PLACE, usb_plug_end - L.USB_PLUG["cable_diameter_mm"], -L.USB_PLUG["plug_width_mm"] / 2, usb_plug_middle
+)
+tunnel_exit = point(L.GRIP, 0, cable_y, usb_cable_top)
+WIRE_ROUTES = {
+    "wire_steering": (
+        L.GROVE_BUNDLE,
+        [
+            wheel_plug,
+            point(L.WHEEL_BOARD, plug_end - 9, 0, plug_middle),
+            (row_end - 16, L.XIAO_Y + 7.0, row_z),
+            (row_end, L.XIAO_Y + 7.0, row_z),
+        ],
+    ),
+    "wire_throttle": (
+        L.GROVE_BUNDLE,
+        [
+            trigger_plug,
+            point(L.TRIGGER_BOARD, plug_end - 9, 0, plug_middle),
+            (row_end - 16, L.XIAO_Y - 5.0, row_z),
+            (row_end, L.XIAO_Y - 5.0, row_z),
+        ],
+    ),
+    "wire_brake": (
+        L.PAIR_BUNDLE,
+        [
+            brake_end,
+            (brake_end[0] + 8, brake_end[1], brake_end[2]),
+            (brake_end[0] + 8, brake_end[1] - 2, row_z),
+            (row_end - 24, L.XIAO_Y + 3.0, row_z),
+            (row_end, L.XIAO_Y + 3.0, row_z),
+        ],
+    ),
+    "wire_toggle": (
+        L.PAIR_BUNDLE,
+        [
+            toggle_end,
+            (toggle_end[0] + 8, toggle_end[1], toggle_end[2]),
+            (toggle_end[0] + 8, L.XIAO_Y - 1.0, row_z),
+            (row_end, L.XIAO_Y - 1.0, row_z),
+        ],
+    ),
+    # The wires of the top button leave its terminals to the side, above the finger of the wheel sensor board.
+    "wire_spare": (
+        L.PAIR_BUNDLE,
+        [
+            (spare_end[0], spare_end[1] - 2.7, spare_end[2] + 1.4),
+            (spare_end[0], 0.0, spare_end[2] + 1.4),
+            (spare_end[0] - 6, L.XIAO_Y + 11.0, spare_end[2] + 1.4),
+        ],
+    ),
+}
+above_tunnel = along(tunnel_exit, point(L.GRIP, 0, cable_y, usb_cable_top + 10), 6.0)
+behind_plug = (usb_plug_exit[0], cable_y, usb_plug_exit[2])
+USB_CABLE_ROUTE = [usb_plug_exit, behind_plug, above_tunnel, tunnel_exit]
+usb_joint_middle = along(above_tunnel, behind_plug, 2.0 + L.USB_JOINT_LENGTH / 2)
+usb_joint_start = along(above_tunnel, behind_plug, 2.0)
+usb_joint_axis = tuple(b - a for a, b in zip(usb_joint_start, usb_joint_middle))
+FIXED["usb_joint"] = Solid.make_cylinder(
+    L.USB_JOINT_DIAMETER / 2, L.USB_JOINT_LENGTH, Plane(origin=usb_joint_start, z_dir=usb_joint_axis)
+)
+FIXED["usb_cable"] = purchased.cable(USB_CABLE_ROUTE, L.USB_PLUG["cable_diameter_mm"], L.USB_CABLE_BEND) - FIXED["usb_joint"]
+for name, (diameter, route) in WIRE_ROUTES.items():
+    FIXED[name] = purchased.cable(route, diameter, L.WIRE_BEND)
 
 SPRINGS = ["wheel_spring", "trigger_spring"]
 # Parts that can be magnetic.

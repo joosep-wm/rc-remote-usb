@@ -49,7 +49,16 @@ GRIP_LENGTH = 110.0
 GRIP_SECTIONS = [(25, 25.0, 17.5), (0, 25.0, 17.5), (-40, 25.5, 18.0), (-85, 24.5, 17.5), (-110, 27.0, 19.0)]
 GRIP_BOTTOM_RADIUS = 3.0
 # OCC gives a rough mesh for one lofted surface, so the grip is a stack of ruled bands of this height.
-GRIP_BAND = 5.0
+GRIP_BAND = 2.5
+# Finger grooves on the front of the grip, for the middle, the ring, and the little finger. Each value is z in the grip frame.
+FINGER_GROOVES = [-44.0, -65.0, -86.0]
+FINGER_GROOVE_WIDTH = 21.0
+FINGER_GROOVE_DEPTH = 2.0
+# The span is z in the grip frame.
+PALM_NOTCH_SPAN = (-92.0, -14.0)
+PALM_NOTCH_PITCH = 3.0
+PALM_NOTCH_WIDTH = 1.2
+PALM_NOTCH_DEPTH = 0.6
 GRIP = Pos(GRIP_TOP_X, 0, 0) * Rot(0, GRIP_ANGLE, 0)
 
 CORD_SECTION = math.pi * (PARTS["gasket_cord"]["diameter_mm"] / 2) ** 2
@@ -72,17 +81,17 @@ SEAL_BOTTOM = 0.0
 # Screw targets in world (x, z). Each one snaps to the line that is SCREW_EDGE inside the seam outline of the head.
 # Their heads are on the left side of the head.
 HEAD_SCREW_TARGETS = [(-41, 53), (25.5, 53), (61, 28), (22.5, 14.5), (8, 4), (-49, 5)]
-# The hand covers the grip from the head to this distance along the grip. No screw is in this zone.
+# The hand covers the grip from the head to this distance along the grip. No screw is under the fingers in this zone.
 HAND_WIDTH = 97.0
-# Screw positions in the grip frame (x, z), beside the USB recess. Their heads are on the right side, below the hand.
-GRIP_SCREWS = [(18, -103), (-18, -103)]
+# Screw positions in the grip frame (x, z). Their heads are on the right side.
+GRIP_SCREWS = [(18, -103), (-18, -103), (-19, -52)]
 # Pegs of the left half sit in holes of the right half. They hold the two halves in line where no screw is.
 PEG_RADIUS = 2.5
 PEG_LENGTH = 4.0
 PEG_FIT = 0.2
 NOSE_PEG = (59.5, 9.0)
 # Peg positions in the grip frame (x, z).
-GRIP_PEGS = [(19.5, -50), (-19.5, -50)]
+GRIP_PEGS = [(19.5, -54.5)]
 
 # Steering wheel. The wheel frame has its origin on the right face of the head and its Z axis points out.
 WHEEL_X = 34.0
@@ -94,13 +103,13 @@ BEARING = PARTS["wheel_bearing"]
 MAGNET = PARTS["magnet"]
 CUP_BORE_RADIUS = BEARING["outer_diameter_mm"] / 2 + FIT / 2
 CUP_DEPTH = 2 * BEARING["width_mm"]
-CUP_RELIEF_RADIUS = 6.5
+CUP_RELIEF_RADIUS = 7.0
 CUP_RELIEF_DEPTH = 1.0
 COLLAR_PLAY = 0.5
 # The bearings are steel. A pull on the wheel moves the magnet towards the inner bearing by the axial play.
 WHEEL_MAGNET_TO_BEARING = MAGNET_STEEL_GAP + COLLAR_PLAY + 0.1
 # The end of the shaft with the magnet turns in a well beyond the bearings.
-CUP_WELL_RADIUS = 4.6
+CUP_WELL_RADIUS = 5.6
 CUP_FLOOR = CUP_DEPTH + WHEEL_MAGNET_TO_BEARING + MAGNET["thickness_mm"] + MAGNET_AIR_GAP
 DRAIN_WIDTH = 2.0
 DRAIN_DEPTH = 1.0
@@ -108,14 +117,13 @@ CUP_WALL = WALL + DRAIN_DEPTH
 CUP_RADIUS = CUP_BORE_RADIUS + CUP_WALL
 SHAFT_RADIUS = BEARING["bore_mm"] / 2 - FIT / 4
 # The collar lies on the inner ring of the outer bearing. The wheel spring slides over the collar.
-COLLAR_RADIUS = 4.7
+COLLAR_RADIUS = 5.5
 # The collar is a cylinder with a 45 degree cone on the hub side. The cone prints with no support.
 COLLAR_RIM = 0.6
-ARBOR_RADIUS = 3.8
 RING_THICKNESS = 5.0
 RING_RADIUS = 18.5
 RING_TOP_CUT = 12.5
-RING_HOLE_RADIUS = 4.1
+RING_HOLE_RADIUS = 4.9
 # The pocket has the shape of the collar. The two cones are COLLAR_PLAY apart along the axis.
 RING_POCKET_RADIUS = COLLAR_RADIUS + COLLAR_PLAY
 RING_SPLIT_GAP = 0.2
@@ -143,7 +151,7 @@ WHEEL_SPRING = PARTS["wheel_spring"]
 WHEEL_LEG_LEAN = 10.0
 WHEEL_SPRING_OPENING = 2 * WHEEL_LEG_LEAN
 # The legs of the catalog spring are cut to this length, from the coil.
-WHEEL_LEG_LENGTH = 19.0
+WHEEL_LEG_LENGTH = 18.5
 # The shoulder keeps the lower spring leg above the lower end of the wheel prongs when the wheel is pulled out.
 RING_SHOULDER = RIB_START - RING_THICKNESS + COLLAR_PLAY + 0.1
 WHEEL_SPRING_START = RING_THICKNESS + RING_SHOULDER
@@ -152,7 +160,6 @@ WHEEL_LEG_OUTER = spring_outer_radius(WHEEL_SPRING)
 RING_SHOULDER_RADIUS = WHEEL_LEG_OUTER + 0.75
 # The coil turns on this part of the shaft. It is the smallest mandrel of the catalog.
 SPRING_ARBOR_RADIUS = WHEEL_SPRING["mandrel_min_mm"] / 2
-SPRING_ARBOR_START = WHEEL_SPRING_START + 0.5
 SPRING_POST_WIDTH = 3.0
 # Each span is along the leg, from the coil. The posts stay clear of the ring screws.
 RING_POST_SPAN = (9.5, 12.5)
@@ -206,6 +213,8 @@ UPPER_LUG_START = (
 SPRING_RELIEF_START = UPPER_LUG_START - TRIGGER_PLAY - 0.3
 SPRING_RELIEF_TOP = 7.6
 SPRING_RELIEF_X = (4.5, 9.2)
+# The upper lug passes below the slot ceiling of the left half with this gap when the halves close.
+LUG_ENTRY_GAP = 0.3
 TRIGGER_RIB_X = (10.0, 14.5)
 LOWER_RIB_THICKNESS = 3.0
 LOWER_RIB_END = SPRING_POCKET_FLOOR - TRIGGER_PLAY - 0.3
@@ -215,9 +224,16 @@ PIN_SLIP = 0.15
 PIN_END_Y = -TRIGGER_HALF_WIDTH - JOURNAL_LENGTH + MAGNET["thickness_mm"] + MAGNET_STEEL_GAP + TRIGGER_PLAY + 0.1
 # The pin lies on the bottom of its hole in the left half.
 PIN_HOLE_DEPTH = PIN_END_Y + PIN["length_mm"] - SLOT_HALF_WIDTH
-LOOP_CENTER = (8.0, -39.0)
-LOOP_OUTER = (34.0, 36.0, 9.0)
-LOOP_INNER = (25.0, 28.0, 6.0)
+# The finger lies on a concave pull face. Each point is (x, z) in the trigger frame: the top, the finger contact, and the tip.
+PULL_FACE = [(-6.0, -20.0), (-5.0, -32.0), (2.5, -46.0)]
+TRIGGER_FINGER_GAP = 30.0
+# The front hook is open below, in front of the finger. The roof joins it to the blade. The gap takes a finger in a winter glove.
+HOOK_BAR = 5.0
+HOOK_TOP = -20.0
+HOOK_TIP = -44.0
+HOOK_INNER_RADIUS = 7.0
+HOOK_OUTER_RADIUS = HOOK_INNER_RADIUS + HOOK_BAR
+HOOK_END_RADIUS = 2.4
 NECK_HALF_WIDTH = 5.0
 NECK_TOP = -5.5
 NECK_CORNER_RADIUS = 0.8
@@ -270,6 +286,8 @@ BAY_SLIDE = 47.0
 BAY_EAR_END = -SENSOR["far_holes_from_chip_mm"] + SENSOR["ear_radius_mm"] + 1.1
 BAY_PARTS_END = SENSOR["switch_box_mm"][1] + 1.0
 BAY_ROOM_HALF_WIDTH = 9.5
+# The front face of the bay frame is this far inside the seam wall. A face on the cavity outline leaves a void of no width.
+BAY_FRAME_FRONT = 0.5
 BAY_NEAR_ROOM_HALF_WIDTH = 7.0
 BAY_NEAR_LAND = 1.5
 FINGER_THICKNESS = 3.0
@@ -288,11 +306,12 @@ WHEEL_TOE_LENGTH = 2.2
 # Dev board. It sits under the top wall of the right half with the USB socket to the rear.
 XIAO = PARTS["mcu_board"]
 USB = PARTS["usb_receptacle"]
+USB_PLUG = PARTS["usb_plug"]
 XIAO_X = 17.0
 XIAO_WALL_GAP = 0.2
 XIAO_Y = -(HEAD_HALF_WIDTH - WALL) + XIAO_WALL_GAP + XIAO["pcb_width_mm"] / 2
 XIAO_CEILING = HEAD_TOP - WALL
-PLUG_TOP = XIAO["pcb_thickness_mm"] + XIAO["usb_height_mm"] / 2 + USB["plug_thickness_mm"] / 2
+PLUG_TOP = XIAO["pcb_thickness_mm"] + XIAO["usb_height_mm"] / 2 + USB_PLUG["plug_thickness_mm"] / 2
 # The board and the plug stay below the seam wall, so the board goes straight in.
 XIAO_Z = HEAD_TOP - 2 * GASKET_INSET - 0.3 - PLUG_TOP
 XIAO_PLACE = Pos(XIAO_X, XIAO_Y, XIAO_Z) * Rot(0, 0, 180)
@@ -309,34 +328,48 @@ FIN_X = (XIAO_X - XIAO["pcb_length_mm"] + 0.4, XIAO_X - XIAO["pcb_length_mm"] + 
 
 # Buttons. Each one is (x, y, z) of the hole centre on the outer face.
 BUTTON = PARTS["button"]
-BUTTON_Y = 11.5
+BUTTON_Y = 12.0
 PANEL = 3.0
 BUTTON_HOLE_FIT = 0.1
 PANEL_MARGIN = 0.3
-# The seam face beside each nut pocket stays one wall thick.
-NUT_POCKET_RADIUS = BUTTON_Y - WALL
+# A tube with a wall of 1 mm goes around the nut.
+NUT_POCKET_RADIUS = BUTTON["nut_diameter_mm"] / 2 + 1.1
 NUT_POCKET_DEPTH = 9.0
 BACK_BUTTONS = [(HEAD_BACK, BUTTON_Y, 22.0), (HEAD_BACK, -BUTTON_Y, 22.0)]
 TOP_BUTTON = (8.0, BUTTON_Y, HEAD_TOP)
 
 # USB port, in the grip frame.
 USB_FACE_DEPTH = 10.0
-USB_PANEL = 8.0
-USB_PANEL_BOTTOM = -GRIP_LENGTH + USB_FACE_DEPTH + USB["thread_length_mm"] - USB_PANEL
+USB_PANEL = 4.0
+USB_PANEL_BOTTOM = -GRIP_LENGTH + USB_FACE_DEPTH + USB["flange_thickness_mm"]
 USB_PANEL_TOP = USB_PANEL_BOTTOM + USB_PANEL
-USB_RECESS_RADIUS = 13.0
+USB_RECESS_RADIUS = 9.0
 USB_HOLE_RADIUS = USB["thread_diameter_mm"] / 2 + 0.1
 USB_HOLE_FLAT = USB["thread_flat_width_mm"] + 0.2
-CHAMBER_HALF_DEPTH = 14.0
-CHAMBER_HALF_WIDTH = 10.5
+USB_NUT_POCKET = USB["nut_across_flats_mm"] / 2 + 0.2
+USB_NUT_POCKET_HEIGHT = USB["nut_thickness_mm"] + 0.3
+CHAMBER_HALF_DEPTH = 6.5
+CHAMBER_HALF_WIDTH = 9.0
 # The chamber ends below the head, so the gasket loop of the head goes across the grip above it.
-CHAMBER_HEIGHT = 77.0
-CHAMBER_TOP = USB_PANEL_TOP + CHAMBER_HEIGHT
-TUNNEL_X = (-7.0, 7.0)
-TUNNEL_Y = (3.0, 10.5)
+CHAMBER_TOP = -8.0
+TUNNEL_X = (-3.5, 3.5)
+TUNNEL_Y = (3.0, 9.0)
 # The grip leans, so the tunnel is longer than the wall that it goes through.
 TUNNEL_TOP = CHAMBER_TOP + 18.0
 POTTING_TOP = CHAMBER_TOP + 10.0
+USB_CABLE_BEND = 8.0
+# The pigtail of the jack needs this length beyond the joint, for the JST plug that is cut off and for the splice.
+USB_SPLICE_LENGTH = 20.0
+USB_JOINT_DIAMETER = 7.0
+USB_JOINT_LENGTH = 18.0
+# A screw this far behind the grip axis is under the palm.
+PALM_ZONE = 14.0
+# Each wire bundle is a round stand-in: 4 wires of a Grove cable, or 2 wires of a button.
+GROVE_BUNDLE = 3.5
+PAIR_BUNDLE = 2.8
+WIRE_BEND = 6.0
+# The wire bundles end below the dev board, at this height, in rows along the board.
+WIRE_ROW_Z = XIAO_Z - XIAO_LEDGE - 2.25
 
 PRINT_VOLUME = 256.0
 

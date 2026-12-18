@@ -1,5 +1,5 @@
 import numpy as np
-from build123d import Pos
+from build123d import Compound, Plane, Pos, Solid, Vector
 from PIL import Image
 
 import assembly
@@ -10,6 +10,8 @@ BACKGROUND = np.array([255, 255, 255], dtype=np.float32)
 MARGIN = 6.0
 BIG = 400.0
 SMALL_TRIANGLE = 8
+ARROW = np.array([40, 40, 40], dtype=np.float32)
+ARROW_HEAD = 6.0
 
 
 def mesh(shape):
@@ -192,7 +194,7 @@ parts = assembly.parts()
 whole = meshes_of(parts)
 left_only = meshes_of({"housing_left": parts["housing_left"]})
 right_only = meshes_of({"housing_right": parts["housing_right"]})
-left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "button_0", "button_2", "trigger_pin", "usb", "potting"]
+left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "housing_insert_grip_2", "button_0", "button_2", "trigger_pin", "usb", "potting"]
 right_names = [name for name in parts if name not in left_names and "housing_screw" not in name]
 right_names = [name for name in right_names if name not in ["wheel", "wheel_magnet", "wheel_spring", "trigger_spring"]]
 left_equipped = meshes_of({name: parts[name] for name in left_names})
@@ -223,7 +225,87 @@ views = {
     "half_right_equipped": (right_equipped, (0, -1, 0), Z, 7, None),
 }
 
-L.OUT.mkdir(parents=True, exist_ok=True)
+
+
+def arrow(start, end):
+    direction = (end - start).normalized()
+    shaft = Solid.make_cylinder(0.9, (end - start).length - ARROW_HEAD, Plane(origin=start, z_dir=direction))
+    tip = Solid.make_cone(2.6, 0, ARROW_HEAD, Plane(origin=end - direction * ARROW_HEAD, z_dir=direction))
+    return shaft + tip
+
+
+def named(*prefixes):
+    return [name for name in parts if name.startswith(prefixes)]
+
+
+def step(done, groups):
+    """The done parts are pale. Each group of new parts is moved out of its place, with an arrow to its place."""
+    pale = [(points, triangles, 0.35 * colour + 0.65 * 255) for points, triangles, colour in meshes_of({n: parts[n] for n in done})]
+    moved = {}
+    arrows = []
+    for names, move in groups:
+        move = Vector(*move)
+        for name in names:
+            moved[name] = Pos(move) * parts[name]
+        if move.length > 0:
+            centre = Compound([parts[name] for name in names]).bounding_box().center()
+            arrows.append(arrow(centre + move * 0.75, centre + move * 0.15))
+    return pale + meshes_of(moved) + [mesh(shape) + (ARROW,) for shape in arrows]
+
+
+def each(names, move):
+    return [([name], move) for name in names]
+
+
+FRONT_LEFT = (-0.6, -1, -0.5)
+FRONT_RIGHT = (-0.6, 1, -0.5)
+right_inserts = named("housing_right", "housing_insert_head", "ring_insert")
+left_jack = named("housing_left", "housing_insert_grip", "trigger_pin", "usb", "potting")
+left_jack = [name for name in left_jack if name not in ("usb_cable", "usb_joint", "usb_plug")]
+right_sensors = right_inserts + named("trigger_sensor", "wheel_sensor")
+right_buttons = right_sensors + named("button_1", "trigger")
+right_board = right_buttons + named("dev_board", "usb_plug", "usb_cable", "usb_joint", "wire_")
+left_buttons = left_jack + named("button_0", "button_2")
+closed = right_board + named("cord") + left_buttons
+screwed = closed + named("housing_screw")
+wheel_unit = named("wheel", "ring_upper", "ring_lower")
+wheel_unit = [name for name in wheel_unit if not name.startswith("wheel_sensor")]
+along_grip = (L.GRIP * Pos(0, 0, -1)).position - (L.GRIP * Pos(0, 0, 0)).position
+guide = {
+    "head_inserts": (["housing_right"], each(named("housing_insert_head"), (0, 25, 0)), FRONT_LEFT),
+    "ring_inserts": (["housing_right"] + named("housing_insert_head"), each(named("ring_insert"), (0, -25, 0)), FRONT_RIGHT),
+    "grip_inserts": (["housing_left"], each(named("housing_insert_grip"), (0, -25, 0)), FRONT_RIGHT),
+    "pin_and_jack": (
+        named("housing_left", "housing_insert_grip"),
+        [(["trigger_pin"], (0, -30, 0)), (["usb"], tuple(along_grip * 45)), (["potting"], (0, 0, 0))],
+        FRONT_RIGHT,
+    ),
+    "sensors": (
+        right_inserts,
+        [(named("trigger_sensor"), (-47, 0, 0)), (named("wheel_sensor"), (-23, 0, 0))],
+        FRONT_LEFT,
+    ),
+    "trigger": (right_sensors, [(named("button_1"), (-35, 0, 0)), (named("trigger"), (0, 35, 0))], FRONT_LEFT),
+    "left_buttons": (left_jack, [(["button_0"], (-35, 0, 0)), (["button_2"], (0, 0, 35))], FRONT_RIGHT),
+    "dev_board": (
+        right_buttons,
+        [(named("dev_board", "usb_plug"), (0, 30, 0)), (named("usb_cable", "usb_joint", "wire_"), (0, 0, 0))],
+        FRONT_LEFT,
+    ),
+    "cord": (right_board, [(["cord"], (0, 20, 0))], FRONT_LEFT),
+    "close": (right_board + ["cord"], [(left_buttons, (0, 70, 0))], (-1, -0.35, -0.45)),
+    "head_screws": (closed, each(named("housing_screw_head"), (0, 25, 0)), FRONT_LEFT),
+    "grip_screws": (closed + named("housing_screw_head"), each(named("housing_screw_grip"), (0, -25, 0)), FRONT_RIGHT),
+    "bearings": (screwed, [(["bearing_inner", "bearing_outer"], (0, -35, 0))], FRONT_RIGHT),
+    "wheel_spring": (["wheel", "wheel_magnet"], [(["wheel_spring"], (0, 25, 0))], FRONT_LEFT),
+    "ring": (["wheel", "wheel_magnet", "wheel_spring"], [(["ring_upper"], (0, 25, 8)), (["ring_lower"], (0, 25, -8))], FRONT_LEFT),
+    "wheel": (screwed + named("bearing"), [(wheel_unit, (0, -80, 0))], (-1, 0.5, -0.4)),
+    "ring_screws": (screwed + named("bearing") + wheel_unit, each(named("ring_screw"), (0, -25, 0)), FRONT_RIGHT),
+}
+for number, (name, (done, groups, forward)) in enumerate(guide.items(), start=1):
+    views[f"guide/{number:02d}_{name}"] = (step(done, groups), forward, Z, 4, None)
+
+(L.OUT / "guide").mkdir(parents=True, exist_ok=True)
 for name, (meshes, forward, up, scale, cut_depth) in views.items():
     draw(meshes, forward, up, scale, cut_depth).save(L.OUT / f"{name}.png")
     print(L.OUT / f"{name}.png")

@@ -1,6 +1,6 @@
 import math
 
-from build123d import Cone, Cylinder, Pos, RegularPolygon, Rot, extrude
+from build123d import Circle, Cone, Cylinder, FilletPolyline, Plane, Pos, RegularPolygon, Rot, extrude, sweep
 
 from layout import (
     PARTS,
@@ -121,7 +121,7 @@ def dev_board():
 
 def usb_plug():
     board = PARTS["mcu_board"]
-    part = PARTS["usb_receptacle"]
+    part = PARTS["usb_plug"]
     start = board["pcb_length_mm"] + board["usb_overhang_mm"] + 0.3
     centre_z = board["pcb_thickness_mm"] + board["usb_height_mm"] / 2
     return box(
@@ -149,25 +149,35 @@ def button(panel):
 def usb_receptacle(panel, cable_offset_y, cable_top):
     """The inner face of the panel is at z = 0. The socket opens to -Z and the cable leaves to +Z."""
     part = PARTS["usb_receptacle"]
-    flange_top = part["flange_thickness_mm"]
-    overmold_top = flange_top + part["overmold_length_mm"]
+    flange_bottom = -panel - part["flange_thickness_mm"]
+    body_top = -panel + part["thread_length_mm"]
     cable_radius = part["cable_diameter_mm"] / 2
-    bend_top = overmold_top + 2 * abs(cable_offset_y)
-    solid = cyl_z(0, 0, part["flange_diameter_mm"] / 2, 0, flange_top)
-    solid += cyl_z(0, 0, part["overmold_diameter_mm"] / 2, flange_top, overmold_top)
+    bend_top = body_top + 2 * abs(cable_offset_y)
+    solid = cyl_z(0, 0, part["flange_diameter_mm"] / 2, flange_bottom, -panel)
     thread_flat = part["thread_flat_width_mm"] / 2
-    solid += cyl_z(0, 0, part["thread_diameter_mm"] / 2, -part["thread_length_mm"], 0) & box(
-        -10, 10, -thread_flat, thread_flat, -part["thread_length_mm"], 0
+    solid += cyl_z(0, 0, part["thread_diameter_mm"] / 2, -panel, body_top) & box(
+        -10, 10, -thread_flat, thread_flat, -panel, body_top
     )
-    nut = RegularPolygon(part["nut_across_corners_mm"] / 2, 6)
-    solid += Pos(0, 0, -panel - part["nut_thickness_mm"]) * extrude(nut, amount=part["nut_thickness_mm"])
-    bend_length = math.hypot(cable_offset_y, bend_top - overmold_top)
-    bend_angle = math.degrees(math.atan2(cable_offset_y, bend_top - overmold_top))
-    solid += Pos(0, cable_offset_y / 2, (overmold_top + bend_top) / 2) * Rot(-bend_angle, 0, 0) * Cylinder(
+    nut = RegularPolygon(part["nut_across_flats_mm"] / 2, 6, major_radius=False)
+    solid += extrude(nut, amount=part["nut_thickness_mm"])
+    bend_length = math.hypot(cable_offset_y, bend_top - body_top)
+    bend_angle = math.degrees(math.atan2(cable_offset_y, bend_top - body_top))
+    solid += Pos(0, cable_offset_y / 2, (body_top + bend_top) / 2) * Rot(-bend_angle, 0, 0) * Cylinder(
         cable_radius, bend_length + cable_radius
     )
     solid += cyl_z(0, cable_offset_y, cable_radius, bend_top, cable_top)
     return solid
+
+
+def cable_path(points, bend_radius):
+    return FilletPolyline(*points, radius=bend_radius)
+
+
+def cable(points, diameter, bend_radius):
+    """A round cable along the points. Each corner has the bend radius."""
+    path = cable_path(points, bend_radius)
+    profile = Plane(origin=path @ 0, z_dir=path % 0) * Circle(diameter / 2)
+    return sweep(profile, path)
 
 
 def insert(depth):

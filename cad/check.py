@@ -4,7 +4,7 @@ import sys
 
 import numpy as np
 import shapely
-from build123d import GeomType, Plane, Pos, Rot, Solid, Vector, section
+from build123d import Compound, GeomType, Plane, Pos, Rot, Solid, Vector, Vertex, section
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point
 from shapely.geometry import Polygon as ShapelyPolygon
@@ -38,7 +38,6 @@ INSERT_WALL = 2.0
 COUNTERSINK_RIM = 0.8
 LOOP_GAP = 6.0
 NUT_TOOL_WALL = 1.0
-USB_TOOL_WALL = 2.0
 RELAX = 4.0
 WIRE_EDGE = 0.1
 WELL_WALL = 0.8
@@ -47,6 +46,7 @@ LAYER = 0.2
 BRIDGE = 25.0
 SAMPLE = 0.4
 MESH_ERROR = 0.15
+STL_ERROR = 0.05
 failures = []
 
 
@@ -74,6 +74,20 @@ def mesh_volume(shape):
     points = np.array([(v.X, v.Y, v.Z) for v in vertices])
     corners = points[np.array(triangles)]
     return abs(np.einsum("ij,ij->i", corners[:, 0], np.cross(corners[:, 1], corners[:, 2])).sum() / 6)
+
+
+def stl_error(shape):
+    """The largest distance from the middle of a triangle to the true surface, for the 300 largest triangles.
+
+    OCC gives some wrong triangles on a long spline face that has an edge of a pocket on it. The mesh has the tolerances of export_stl.
+    """
+    vertices, triangles = shape.tessellate(0.001, 0.1)
+    points = np.array([(v.X, v.Y, v.Z) for v in vertices])
+    corners = points[np.array(triangles)]
+    area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
+    largest = corners[np.argsort(-area)[:300]]
+    surface = Compound(shape.faces())
+    return max(surface.distance_to(Vertex(*centre)) for centre in largest.mean(axis=1))
 
 
 def overlap(a, b):
@@ -208,10 +222,13 @@ parts = assembly.parts()
 boxes = {name: shape.bounding_box() for name, shape in parts.items()}
 
 for name, (shape, print_shape) in assembly.PRINTED.items():
+    # A shape keeps its finest mesh, so this call comes before each finer mesh of the shape.
+    error = stl_error(shape)
     report(f"{name} is one valid solid", shape.is_valid and len(shape.solids()) == 1, f"{mesh_volume(shape) / 1000:.1f} cm3")
     size = print_shape.bounding_box().size
     fits = max(size.X, size.Y, size.Z) <= L.PRINT_VOLUME
     report(f"{name} fits the print volume", fits, f"{size.X:.0f} x {size.Y:.0f} x {size.Z:.0f} mm")
+    report(f"the STL mesh of {name} is on the true surface", error <= STL_ERROR, f"largest error {error:.3f} mm")
 
 bay_reach = printed.bay_reach
 bay = box(printed.board_far, printed.board_near, -bay_reach, bay_reach, printed.bay_back, printed.bay_top + L.SENSOR_WALL)
@@ -237,7 +254,9 @@ wheel_finger_zone = L.WHEEL_BOARD * box(
     0,
 )
 no_support = {name: assembly.PRINTED[name][1] for name in ["wheel", "ring_upper", "ring_lower"]}
-no_support["trigger bay"] = assembly.OUTER_RIGHT_DOWN * (printed.housing_right & (L.TRIGGER_BOARD * bay))
+# The bearing shoulder of the cup prints on support.
+cup = cyl_y(L.WHEEL_X, L.WHEEL_Z, L.CUP_BORE_RADIUS + 0.5, -L.HEAD_HALF_WIDTH, 0)
+no_support["trigger bay"] = assembly.OUTER_RIGHT_DOWN * (printed.housing_right & (L.TRIGGER_BOARD * bay) - cup)
 no_support["fin of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & fin)
 no_support["finger of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & finger_zone)
 no_support["wheel board finger of the left half"] = assembly.OUTER_LEFT_DOWN * (printed.housing_left & wheel_finger_zone)
@@ -289,6 +308,12 @@ for name, place, low, high, other in motions:
         volume, pair = worst_overlap(place(beyond), obstacles, obstacle_boxes)
         report(f"{name} is stopped at {stop:+.1f} degrees", volume > 0.5, f"{volume:.2f} mm3 at {beyond:+.1f}, {pair}")
 
+worst = (0.0, "")
+for lift in range(1, 16):
+    volume = overlap(Pos(0, lift, 0) * parts["housing_left"], parts["trigger"])
+    worst = max(worst, (volume, f"{lift} mm before the halves are closed"))
+report("the left half closes over the trigger on a free path", worst[0] <= TOUCH, f"{worst[0]:.2f} mm3 {worst[1]}, 15 steps")
+
 worst_moving = (0.0, "")
 worst_resting = (0.0, "")
 for angle in np.linspace(-L.TRIGGER_PUSH, L.TRIGGER_PULL, 9):
@@ -323,6 +348,17 @@ for name, (legs, stops) in spring_stops.items():
         f"each leg of the {name} spring presses on its two stops",
         pressed > TOUCH,
         f"{pressed:.2f} mm3 of overlap when the legs open by {RELAX} degrees",
+    )
+
+# The hub also touches each leg, so each lug is tested alone, outside the hub.
+trigger_hub = cyl_y(0, 0, L.TRIGGER_HUB_RADIUS, -L.TRIGGER_HALF_WIDTH, L.TRIGGER_HALF_WIDTH)
+opened = assembly.trigger_spring_legs(0, RELAX)
+for name, lug, leg in [("upper", printed.upper_lug, opened["resting"]), ("lower", printed.lower_lug, opened["moving"])]:
+    held = overlap(leg, parts["trigger"] & (L.TRIGGER * (lug - trigger_hub)))
+    report(
+        f"the {name} lug of the trigger holds its spring leg",
+        held > TOUCH,
+        f"{held:.2f} mm3 of overlap when the legs open by {RELAX} degrees",
     )
 
 # The moving part turns by a small angle. A leg that stays in its seat position then intersects it, so the part pushes this leg.
@@ -413,10 +449,10 @@ for shift in [-L.TRIGGER_PLAY, L.TRIGGER_PLAY]:
             worst = max(worst, (gap, f"trigger at {shift:+.1f} mm, coil at {rise:+.1f} mm"))
 report("the stops of the trigger spring hold the full wire of each leg over the axial play", worst[0] < TOUCH, f"largest gap {worst[0]:.2f} mm, {worst[1]}")
 
-loop = printed.trigger & box(-60, 60, -20, 20, -80, L.LOOP_CENTER[1] + L.LOOP_OUTER[1] / 2)
+loop = printed.trigger & box(-60, 60, -20, 20, -80, L.HOOK_TOP)
 grip = (L.GRIP * printed.grip) & box(-200, 200, -200, 200, -200, -6)
 loop_gap = (L.TRIGGER * Rot(0, L.TRIGGER_PULL, 0) * loop).distance_to(grip)
-report(f"the pulled trigger loop stays {LOOP_GAP} mm from the grip", loop_gap >= LOOP_GAP, f"{loop_gap:.1f} mm")
+report(f"the pulled trigger stays {LOOP_GAP} mm from the grip", loop_gap >= LOOP_GAP, f"{loop_gap:.1f} mm")
 
 free_play = assembly.moved(L.WHEEL, Pos(0, 0, L.COLLAR_PLAY - 0.05))
 past_play = assembly.moved(L.WHEEL, Pos(0, 0, L.COLLAR_PLAY + 0.1))
@@ -566,7 +602,7 @@ inside_points = {
     "wheel sensor": xyz(parts["wheel_sensor_chip"].center() + Vector(0, 6, 6)),
     "trigger sensor": xyz(parts["trigger_sensor_chip"].center() + Vector(0, -4, 6)),
 }
-chamber_point = xyz((L.GRIP * Pos(8, -8, L.CHAMBER_TOP - 4)).position)
+chamber_point = xyz((L.GRIP * Pos(0, -4, L.CHAMBER_TOP - 4)).position)
 sealed = [void for void in voids if void.is_inside(inside_points["dev board"])]
 report("the closed housing has a sealed cavity", len(sealed) == 1, f"{len(voids)} closed voids")
 if not sealed:
@@ -593,6 +629,12 @@ loop_inner = to_shapely(floors[0].inner_wires()[0])
 centre_line = loop_outer.buffer(-L.GROOVE_WIDTH / 2).exterior
 width = (loop_outer.area - loop_inner.area) / centre_line.length
 report("the gasket groove is 2.5 mm wide", abs(width - L.GROOVE_WIDTH) < 0.05, f"{width:.2f} mm, {centre_line.length:.0f} mm long")
+left_faces = section(parts["housing_left"], section_by=Plane.XZ.offset(-0.02)).faces()
+left_face = unary_union(
+    [ShapelyPolygon(to_shapely(face.outer_wire()).exterior, [to_shapely(wire).exterior for wire in face.inner_wires()]).buffer(0) for face in left_faces]
+)
+open_groove = loop_outer.difference(loop_inner).difference(left_face).area
+report("the left half has a flat face over the whole gasket groove", open_groove < 0.5, f"{open_groove:.2f} mm2 of the groove has no face above it")
 screws = [shape.center() for name, shape in parts.items() if name.startswith("housing_screw")]
 outside = [loop_outer.buffer(L.SEAM_LIP - 0.01).disjoint(Point(s.X, s.Z).buffer(L.SCREW_WELL_RADIUS)) for s in screws]
 report("every screw is outside the gasket loop", all(outside), f"{sum(outside)} of {len(screws)} screws")
@@ -653,13 +695,15 @@ hand = []
 for name, shape in parts.items():
     if name.startswith("housing_screw"):
         head = shape.bounding_box()
-        along_grip = (L.GRIP.inverse() * Pos(*xyz(shape.center()))).position.Z
+        in_grip = (L.GRIP.inverse() * Pos(*xyz(shape.center()))).position
+        along_grip = in_grip.Z
         in_head = head.min.Z >= L.SEAL_BOTTOM
         below_hand = along_grip + L.SCREW_WELL_RADIUS <= -L.HAND_WIDTH
-        if not in_head and not below_hand:
+        at_back = in_grip.X + L.SCREW_WELL_RADIUS <= -L.PALM_ZONE
+        if not in_head and not below_hand and not at_back:
             hand.append(f"{name} at {along_grip:.0f} mm along the grip")
 report(
-    f"no housing screw is in the {L.HAND_WIDTH:.0f} mm of the grip that the hand covers",
+    f"no housing screw is under the fingers in the {L.HAND_WIDTH:.0f} mm of the grip that the hand covers",
     not hand,
     "; ".join(hand) or f"{len(screws)} screws",
 )
@@ -694,10 +738,13 @@ for index, place in enumerate(BUTTON_PLACES):
     blocked, pair = worst_overlap({"tool": tool}, housing, housing_boxes)
     report(f"a tube with a {NUT_TOOL_WALL} mm wall fits around the nut of button {index}", blocked <= TOUCH, f"{blocked:.2f} mm3 {pair}")
 
-usb_tool_radius = L.USB["nut_across_corners_mm"] / 2 + USB_TOOL_WALL
-usb_tool = L.GRIP * cyl_z(0, 0, usb_tool_radius, -L.GRIP_LENGTH - 5, L.USB_PANEL_BOTTOM - 0.05)
-blocked, pair = worst_overlap({"tool": usb_tool}, housing, housing_boxes)
-report(f"a socket with a {USB_TOOL_WALL} mm wall fits around the USB nut", blocked <= TOUCH, f"{blocked:.2f} mm3 {pair}")
+jack_body_top = L.USB_PANEL_BOTTOM + L.USB["thread_length_mm"]
+pigtail = (assembly.usb_cable_top - jack_body_top) + math.dist(assembly.tunnel_exit, assembly.above_tunnel) + math.dist(assembly.above_tunnel, assembly.usb_joint_middle) + L.USB_SPLICE_LENGTH
+report(
+    "the pigtail of the USB jack reaches the joint in the head",
+    pigtail <= L.USB["cable_length_mm"],
+    f"{pigtail:.0f} mm of {L.USB['cable_length_mm']:.0f} mm",
+)
 
 insert_radius = L.PARTS["heat_set_insert"]["hole_top_diameter_mm"] / 2
 insert_wall = cyl_y(0, 0, insert_radius + INSERT_WALL, -L.INSERT_HOLE_DEPTH, -0.05) - cyl_y(

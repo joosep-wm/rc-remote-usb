@@ -5,6 +5,7 @@ from build123d import Compound, export_step, export_stl
 import assembly
 import layout as L
 import printed
+from layout import box
 
 L.OUT.mkdir(parents=True, exist_ok=True)
 
@@ -15,6 +16,12 @@ for name, (placed, print_oriented) in assembly.PRINTED.items():
 
 reach_test = printed.body + L.TRIGGER * printed.trigger
 export_stl(assembly.OUTER_LEFT_DOWN * reach_test, L.OUT / "reach_test.stl")
+
+wheel_zone = box(L.WHEEL_X - 30, L.WHEEL_X + 22, -L.HEAD_HALF_WIDTH, 0, L.WHEEL_Z - 22, L.HEAD_TOP)
+trigger_zone = box(0, 70, -L.HEAD_HALF_WIDTH, L.HEAD_HALF_WIDTH, -5, 34)
+export_stl(assembly.OUTER_RIGHT_DOWN * (printed.housing_right & wheel_zone), L.OUT / "wheel_test.stl")
+export_stl(assembly.OUTER_RIGHT_DOWN * (printed.housing_right & trigger_zone), L.OUT / "trigger_test_right.stl")
+export_stl(assembly.OUTER_LEFT_DOWN * (printed.housing_left & trigger_zone), L.OUT / "trigger_test_left.stl")
 
 children = []
 for name, shape in assembly.parts().items():

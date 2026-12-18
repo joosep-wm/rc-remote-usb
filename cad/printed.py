@@ -2,13 +2,16 @@ import math
 
 from build123d import (
     Cone,
-    Ellipse,
+    EllipticalCenterArc,
     Face,
     Plane,
     Polygon,
     Pos,
     Rectangle,
     RectangleRounded,
+    RegularPolygon,
+    ThreePointArc,
+    Circle,
     Rot,
     Spline,
     Vector,
@@ -53,6 +56,16 @@ grip_half_depth = PchipInterpolator(section_z, [half_depth for _, half_depth, _ 
 grip_half_width = PchipInterpolator(section_z, [half_width for _, _, half_width in reversed(L.GRIP_SECTIONS)])
 
 
+def finger_groove(z):
+    """The depth of the finger grooves at one height. Each groove is one period of a cosine."""
+    depth = 0.0
+    for centre in L.FINGER_GROOVES:
+        offset = (z - centre) / L.FINGER_GROOVE_WIDTH
+        if abs(offset) < 0.5:
+            depth += L.FINGER_GROOVE_DEPTH * (1 + math.cos(2 * math.pi * offset)) / 2
+    return depth
+
+
 def grip_loft(shrink):
     bottom = -L.GRIP_LENGTH + shrink
     top = section_z[-1]
@@ -60,10 +73,13 @@ def grip_loft(shrink):
     sections = []
     for index in range(count + 1):
         z = bottom + (top - bottom) * index / count
-        half_depth = float(grip_half_depth(z)) - shrink
+        back = float(grip_half_depth(z)) - shrink
+        front = back - finger_groove(z)
         half_width = float(grip_half_width(z)) - shrink
-        # The turn keeps the seam of the surface out of the split plane.
-        sections.append(Pos(0, 0, z) * Rot(0, 0, 90) * Ellipse(half_width, half_depth))
+        # The two arcs meet at the sides of the grip, so the seam of the surface is out of the split plane.
+        front_arc = EllipticalCenterArc((0, 0), front, half_width, start_angle=-90, arc_size=180)
+        back_arc = EllipticalCenterArc((0, 0), back, half_width, start_angle=90, arc_size=180)
+        sections.append(Pos(0, 0, z) * Face(Wire([front_arc, back_arc])))
     return loft(sections, ruled=True)
 
 
@@ -75,6 +91,11 @@ head_inner = slab(offset(head_outline, amount=-L.WALL), L.HEAD_HALF_WIDTH - L.WA
 
 grip = grip_loft(0)
 grip = fillet(grip.edges().filter_by(lambda edge: abs(edge.center().Z + L.GRIP_LENGTH) < 1e-6), L.GRIP_BOTTOM_RADIUS)
+notch_start, notch_end = L.PALM_NOTCH_SPAN
+for index in range(round((notch_end - notch_start) / L.PALM_NOTCH_PITCH) + 1):
+    z = notch_start + index * L.PALM_NOTCH_PITCH
+    floor = -float(grip_half_depth(z)) + L.PALM_NOTCH_DEPTH
+    grip -= box(-BIG, floor, -BIG, BIG, z - L.PALM_NOTCH_WIDTH / 2, z + L.PALM_NOTCH_WIDTH / 2)
 
 body = head + L.GRIP * grip
 inner = head_inner + L.GRIP * grip_loft(L.WALL)
@@ -98,7 +119,10 @@ usb_recess = cyl_z(0, 0, L.USB_RECESS_RADIUS, -L.GRIP_LENGTH - 5, L.USB_PANEL_BO
 usb_hole = cyl_z(0, 0, L.USB_HOLE_RADIUS, L.USB_PANEL_BOTTOM, L.USB_PANEL_TOP) & box(
     -10, 10, -L.USB_HOLE_FLAT / 2, L.USB_HOLE_FLAT / 2, L.USB_PANEL_BOTTOM, L.USB_PANEL_TOP
 )
-usb_chamber = box(
+usb_nut_pocket = Pos(0, 0, L.USB_PANEL_TOP) * extrude(
+    RegularPolygon(L.USB_NUT_POCKET, 6, major_radius=False), amount=L.USB_NUT_POCKET_HEIGHT
+)
+usb_chamber = usb_nut_pocket + box(
     -L.CHAMBER_HALF_DEPTH,
     L.CHAMBER_HALF_DEPTH,
     -L.CHAMBER_HALF_WIDTH,
@@ -230,7 +254,7 @@ entry_slope = Polygon(
 entry_slope = L.TRIGGER_BOARD * Pos(-L.BAY_ENTRY, 0, 0) * extrude(Plane.YZ * entry_slope, amount=L.BAY_ENTRY + board_far)
 bay_reach = ear_reach + clear + L.WALL
 bay_frame = L.TRIGGER_BOARD * box(
-    board_far, board_near + bay_reach - half_board, -bay_reach, bay_reach, bay_back, bay_top + L.BAY_ROOF
+    board_far, board_near + bay_reach - half_board + L.BAY_FRAME_FRONT, -bay_reach, bay_reach, bay_back, bay_top + L.BAY_ROOF
 )
 
 # Wheel board pocket, in the frame of the wheel board. The board slides in along +X, below the seam wall.
@@ -259,6 +283,7 @@ nut_pocket = cyl_z(0, 0, L.NUT_POCKET_RADIUS, -L.PANEL - L.NUT_POCKET_DEPTH, -L.
 nut_pockets = [place * nut_pocket for place in BUTTON_PLACES]
 
 tunnel = L.GRIP * box(*L.TUNNEL_X, *L.TUNNEL_Y, L.CHAMBER_TOP - 0.5, L.TUNNEL_TOP)
+
 
 pockets = trigger_bay + entry_slope + wheel_pocket + tunnel
 for pocket in nut_pockets:
@@ -407,6 +432,14 @@ spring_seat += box(*L.TRIGGER_RIB_X, L.SPRING_RELIEF_START, L.SLOT_HALF_WIDTH, t
 spring_seat += cyl_y(0, 0, L.SPRING_BOSS_RADIUS, L.SPRING_BOSS_FACE, L.SLOT_HALF_WIDTH)
 spring_seat += cyl_y(0, 0, L.SPRING_SLEEVE_RADIUS, L.SPRING_SLEEVE_END, L.SPRING_BOSS_FACE)
 spring_seat = L.TRIGGER * spring_seat
+left_cuts += L.TRIGGER * box(
+    L.SPRING_RELIEF_X[0],
+    L.TRIGGER_LUG_X[1] + L.LUG_ENTRY_GAP,
+    -0.1,
+    L.SPRING_RELIEF_START,
+    slot_front_top - 0.1,
+    trigger_leg + L.TRIGGER_LUG_THICKNESS + L.LUG_ENTRY_GAP,
+)
 
 pegs = cyl_y(PEGS[0][0], PEGS[0][1], L.PEG_RADIUS, -L.PEG_LENGTH, 0)
 for x, z in PEGS[1:]:
@@ -422,7 +455,7 @@ housing_right = (housing & box(-BIG, BIG, -BIG, 0, -BIG, BIG)) - right_cuts
 
 
 shaft_end = -(L.CUP_FLOOR - L.MAGNET_AIR_GAP)
-collar_cone = L.COLLAR_RADIUS - L.ARBOR_RADIUS
+collar_cone = L.COLLAR_RADIUS - L.SPRING_ARBOR_RADIUS
 wheel_leg = L.WHEEL_LEG_OUTER
 post_end = wheel_leg + L.SPRING_POST_WIDTH
 # Each leg of the wheel spring leans out, so its post and its prong turn with it around the axis.
@@ -432,9 +465,8 @@ rib = L.STOP_RIB_HALF_ANGLE
 
 wheel = cyl_z(0, 0, L.SHAFT_RADIUS, shaft_end, 0)
 wheel += cyl_z(0, 0, L.COLLAR_RADIUS, 0, L.COLLAR_RIM)
-wheel += Pos(0, 0, L.COLLAR_RIM + collar_cone / 2) * Cone(L.COLLAR_RADIUS, L.ARBOR_RADIUS, collar_cone)
-wheel += cyl_z(0, 0, L.ARBOR_RADIUS, 0, L.HUB_START)
-wheel += cyl_z(0, 0, L.SPRING_ARBOR_RADIUS, L.SPRING_ARBOR_START, L.HUB_START)
+wheel += Pos(0, 0, L.COLLAR_RIM + collar_cone / 2) * Cone(L.COLLAR_RADIUS, L.SPRING_ARBOR_RADIUS, collar_cone)
+wheel += cyl_z(0, 0, L.SPRING_ARBOR_RADIUS, 0, L.HUB_START)
 wheel += cyl_z(0, 0, L.HUB_RADIUS, L.HUB_START, L.WEB_START)
 wheel += cyl_z(0, 0, L.WHEEL_RADIUS, L.WEB_START, L.WHEEL_END)
 wheel += cyl_z(0, 0, L.WHEEL_RADIUS, L.WHEEL_GAP, L.WEB_START) - cyl_z(
@@ -490,16 +522,38 @@ ring_lower -= box(-L.DRAIN_WIDTH / 2, L.DRAIN_WIDTH / 2, -L.RING_RADIUS, -L.RING
 
 
 half = L.TRIGGER_HALF_WIDTH
-loop_x, loop_z = L.LOOP_CENTER
-loop_top = loop_z + L.LOOP_OUTER[1] / 2
+pull_top, contact, pull_tip = L.PULL_FACE
+pull_arc = ThreePointArc(pull_top, contact, pull_tip)
+pull_centre = pull_arc.arc_center
+pull_radius = pull_arc.radius
+roof_inner = L.HOOK_TOP - L.HOOK_BAR
+hook_inner = contact[0] + L.TRIGGER_FINGER_GAP
+hook_outer = hook_inner + L.HOOK_BAR
+blade_back = pull_top[0] - L.HOOK_BAR
 
-profile = Pos(loop_x, loop_z) * RectangleRounded(*L.LOOP_OUTER)
-profile += Pos(0, (loop_top - 2 + L.NECK_TOP) / 2) * Rectangle(2 * L.NECK_HALF_WIDTH, L.NECK_TOP - loop_top + 2)
-neck_corners = profile.vertices().filter_by(
-    lambda vertex: abs(vertex.Y - loop_top) < 1e-6 and abs(abs(vertex.X) - L.NECK_HALF_WIDTH) < 1e-6
+blade = Pos(pull_centre.X, pull_centre.Y) * (Circle(pull_radius + L.HOOK_BAR) - Circle(pull_radius))
+blade &= Pos((blade_back - 10 + pull_centre.X) / 2, (pull_tip[1] + L.HOOK_TOP) / 2) * Rectangle(
+    pull_centre.X - blade_back + 10, L.HOOK_TOP - pull_tip[1]
 )
-profile = fillet(neck_corners, L.NECK_CORNER_RADIUS)
-profile -= Pos(loop_x, loop_z) * RectangleRounded(*L.LOOP_INNER)
+roof = Pos((blade_back + hook_outer) / 2, L.HOOK_TOP - L.HOOK_BAR / 2) * Rectangle(hook_outer - blade_back, L.HOOK_BAR)
+front_hook = Pos(hook_inner + L.HOOK_BAR / 2, (L.HOOK_TIP + L.HOOK_TOP) / 2) * Rectangle(L.HOOK_BAR, L.HOOK_TOP - L.HOOK_TIP)
+neck = Pos(0, (L.HOOK_TOP - 2 + L.NECK_TOP) / 2) * Rectangle(2 * L.NECK_HALF_WIDTH, L.NECK_TOP - L.HOOK_TOP + 2)
+profile = blade + roof + front_hook + neck
+
+
+def corners(x, z):
+    return profile.vertices().filter_by(lambda vertex: abs(vertex.X - x) < 1e-3 and abs(vertex.Y - z) < 1e-3)
+
+
+profile = fillet(corners(hook_inner, roof_inner), L.HOOK_INNER_RADIUS)
+profile = fillet(corners(hook_outer, L.HOOK_TOP), L.HOOK_OUTER_RADIUS)
+profile = fillet(corners(hook_inner, L.HOOK_TIP) + corners(hook_outer, L.HOOK_TIP), L.HOOK_END_RADIUS)
+tip_vertices = profile.vertices().filter_by(lambda vertex: abs(vertex.Y - pull_tip[1]) < 1e-3)
+profile = fillet(tip_vertices, L.HOOK_END_RADIUS)
+neck_vertices = profile.vertices().filter_by(
+    lambda vertex: abs(vertex.Y - L.HOOK_TOP) < 1e-3 and abs(abs(vertex.X) - L.NECK_HALF_WIDTH) < 1e-3
+)
+profile = fillet(neck_vertices, L.NECK_CORNER_RADIUS)
 trigger = extrude(Plane.XZ * profile, amount=half, both=True)
 # The left side lies on the bed, so it has a chamfer.
 trigger = chamfer(trigger.edges().filter_by(lambda edge: abs(edge.center().Y - half) < 1e-6), L.TRIGGER_EDGE_RADIUS)
@@ -521,6 +575,7 @@ window = [
 trigger -= prism_xz(window, L.SPRING_POCKET_FLOOR, half + 1)
 trigger += sector_xz(L.TRIGGER_HUB_RADIUS - 0.5, L.TRIGGER_STOP_RADIUS, -stop_angle, stop_angle, -half, half)
 lug_end = trigger_leg + L.TRIGGER_LUG_THICKNESS
-trigger += LOWER_LEG * box(*L.TRIGGER_LUG_X, L.SPRING_POCKET_FLOOR, half, -lug_end, -trigger_leg)
-trigger += box(*L.TRIGGER_LUG_X, L.UPPER_LUG_START, half, trigger_leg, lug_end)
+lower_lug = LOWER_LEG * box(*L.TRIGGER_LUG_X, L.SPRING_POCKET_FLOOR, half, -lug_end, -trigger_leg)
+upper_lug = box(*L.TRIGGER_LUG_X, L.UPPER_LUG_START, half, trigger_leg, lug_end)
+trigger += lower_lug + upper_lug
 trigger -= cyl_y(0, 0, L.PIN["diameter_mm"] / 2 + L.PIN_SLIP, L.PIN_END_Y - L.TRIGGER_PLAY - 0.1, half + 1)

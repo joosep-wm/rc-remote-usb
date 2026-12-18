@@ -1,10 +1,10 @@
 connectors:
   USB:
-    type: USB-C panel receptacle
-    pinlabels: [USB-C]
+    type: USB-C panel jack, Adafruit 6153
+    pinlabels: [VBUS, D-, D+, GND]
   MCU_USB:
-    type: XIAO RP2040 USB-C socket
-    pinlabels: [USB-C]
+    type: 90 degree USB-C plug in the XIAO RP2040 socket
+    pinlabels: [VBUS, D-, D+, GND]
   MCU:
     type: XIAO RP2040
     pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27, D2/GP28]
@@ -26,29 +26,35 @@ connectors:
 
 cables:
   W_USB:
-    category: bundle
-    wirecount: 1
-    colors: [BK]
+    wirecount: 4
+    length: 175 mm
+    colors: [RD, WH, BU, BK]
+    notes: The pigtail of the jack, spliced in the head to the pigtail of the plug. CC1 and CC2 stay unused.
   W_STEERING:
     wirecount: 4
-    colors: [RD, BK, YE, WH]
+    length: 60 mm
+    colors: [RD, BK, WH, YE]
   W_THROTTLE:
     wirecount: 4
-    colors: [RD, BK, YE, WH]
+    length: 70 mm
+    colors: [RD, BK, WH, YE]
   W_BRAKE:
     wirecount: 2
+    length: 100 mm
     colors: [GN, BK]
   W_TOGGLE_SIDE:
     wirecount: 2
+    length: 80 mm
     colors: [GN, BK]
   W_SPARE:
     wirecount: 2
+    length: 40 mm
     colors: [GN, BK]
 
 connections:
-  - - USB: [USB-C]
-    - W_USB: [1]
-    - MCU_USB: [USB-C]
+  - - USB: [VBUS, D-, D+, GND]
+    - W_USB: [1-4]
+    - MCU_USB: [VBUS, D-, D+, GND]
   - - MCU: [3V3, GND, D6/GP0, D7/GP1]
     - W_STEERING: [1-4]
     - STEERING: [VCC, GND, SDA, SCL]

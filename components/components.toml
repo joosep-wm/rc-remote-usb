@@ -37,8 +37,8 @@ near_hole_from_chip_mm = 10.0
 notch_radius_mm = 2.4
 connector_near_edge_from_chip_mm = 18.7
 connector_length_mm = 10.7
-connector_width_mm = 12.3
-connector_height_mm = 5.0
+connector_width_mm = 11.9
+connector_height_mm = 5.2
 # The plug of the Grove cable and the first bend of its wires, beyond the mouth of the connector. This is an estimate.
 plug_length_mm = 8.0
 plug_width_mm = 10.0
@@ -55,10 +55,10 @@ thickness_mm = 2.5
 digikey = "469-1075-ND"
 
 [wheel_bearing]
-part = "S688ZZ stainless steel ball bearing 8x16x5 mm, two metal shields"
+part = "S6800ZZ stainless steel ball bearing 10x19x5 mm, two metal shields"
 quantity = 2
-bore_mm = 8.0
-outer_diameter_mm = 16.0
+bore_mm = 10.0
+outer_diameter_mm = 19.0
 width_mm = 5.0
 
 [button]
@@ -74,33 +74,41 @@ body_flat_width_mm = 11.45
 body_length_mm = 11.7
 terminal_length_mm = 3.3
 bezel_diameter_mm = 17.5
-bezel_height_mm = 4.0
+bezel_height_mm = 4.6
 cap_diameter_mm = 11.9
 height_above_panel_mm = 9.9
 nut_diameter_mm = 16.0
 nut_thickness_mm = 2.0
 
 [usb_receptacle]
-part = "Adafruit 6069, USB-C panel-mount extension cable with cap, hexagonal nut"
+part = "Adafruit 6153, USB-C panel jack with cap, hexagonal nut, 6-wire pigtail to a JST PH plug, 5.1 kOhm on each CC pin"
 quantity = 1
-digikey = "1528-6069-ND"
-thread_diameter_mm = 12.0
-thread_flat_width_mm = 11.4
-thread_length_mm = 15.0
-flange_diameter_mm = 18.0
-flange_thickness_mm = 6.0
-overmold_diameter_mm = 11.0
-overmold_length_mm = 10.0
-cable_diameter_mm = 4.8
-nut_across_corners_mm = 20.0
-nut_thickness_mm = 5.5
-plug_length_mm = 22.0
+digikey = "1528-6153-ND"
+# The thread has two flats. The body goes this far behind the flange.
+thread_diameter_mm = 11.0
+thread_flat_width_mm = 10.1
+thread_length_mm = 14.5
+flange_diameter_mm = 13.8
+flange_thickness_mm = 2.0
+panel_thickness_max_mm = 7.0
+nut_across_flats_mm = 14.0
+nut_thickness_mm = 3.0
+# The pigtail length includes the JST PH plug. The cable diameter is an estimate.
+cable_diameter_mm = 4.5
+cable_length_mm = 175.0
+
+[usb_plug]
+part = "Generic 90 degree USB-C male plug with a 4-wire pigtail, the cable leaving the side of the plug"
+quantity = 1
+# Each value is an estimate. The length is from the face of the XIAO socket.
+plug_length_mm = 12.0
 plug_width_mm = 12.4
 plug_thickness_mm = 6.5
+cable_diameter_mm = 3.5
 
 [heat_set_insert]
 part = "E-Z LOK TH-M30-SV, M3 brass heat-set insert, 3.81 mm long"
-quantity = 12
+quantity = 13
 digikey = "5519-TH-M30-SV-ND"
 diameter_mm = 5.59
 length_mm = 3.81
@@ -110,7 +118,7 @@ hole_extra_depth_mm = 0.76
 
 [housing_screw]
 part = "M3 x 10 socket head cap screw, ISO 4762, stainless A2"
-quantity = 8
+quantity = 9
 thread_diameter_mm = 2.9
 length_mm = 10.0
 head_diameter_mm = 5.5
@@ -178,3 +186,25 @@ mandrel_max_mm = 6.5
 part = "Silicone O-ring cord, 2 mm, 60 Shore A"
 quantity = 1
 diameter_mm = 2.0
+length_mm = 307.0
+
+[wire]
+part = "Silicone wire, 26 AWG"
+quantity = 1
+
+[potting]
+part = "Potting compound, silicone or epoxy, for the USB cable tunnel"
+quantity = 1
+
+[magnet_glue]
+part = "Glue for the two magnets"
+quantity = 1
+
+[gasket_glue]
+part = "Glue for the two ends of the gasket cord"
+quantity = 1
+
+# It is not confirmed that the sensor board ships with a Grove cable. Seeed and DigiKey do not list one in the package.
+[grove_cable]
+part = "Grove cable, 4 pin"
+quantity = 2
