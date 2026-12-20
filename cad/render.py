@@ -1,6 +1,6 @@
 import numpy as np
 from build123d import Compound, Plane, Pos, Solid, Vector
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 import math
 
@@ -52,7 +52,7 @@ def covered_pixels(corners, depths, first_x, first_y, size):
     return pixel_x[inside], pixel_y[inside], depth[inside], triangle[inside]
 
 
-def draw(meshes, forward, up, scale, cut_depth=None):
+def draw(meshes, forward, up, scale, cut_depth=None, highlights=()):
     """Orthographic image of the meshes. Each mesh is (points, triangles, colour)."""
     right, up, forward = camera(forward, up)
     all_points = np.concatenate([points for points, _, _ in meshes])
@@ -140,7 +140,13 @@ def draw(meshes, forward, up, scale, cut_depth=None):
     edge[:, 1:] |= part_image[:, 1:] != part_image[:, :-1]
     edge[1:, :] |= part_image[1:, :] != part_image[:-1, :]
     image[edge] *= 0.3
-    return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
+    result = Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
+    pen = ImageDraw.Draw(result)
+    for point, radius, colour in highlights:
+        x = (np.dot(point, right) - min_x) * scale
+        y = (max_y - np.dot(point, up)) * scale
+        pen.circle((x, y), radius * scale, outline=colour, width=4)
+    return result
 
 
 def meshes_of(parts):
@@ -209,6 +215,71 @@ wheel_detail = box(L.WHEEL_X - 45, L.WHEEL_X, -70, 30, L.WHEEL_Z - 32, L.WHEEL_Z
 trigger_detail = box(L.PIVOT_X - 45, L.PIVOT_X, -30, 30, L.PIVOT_Z - 50, L.PIVOT_Z + 24)
 
 Z = (0, 0, 1)
+
+
+def panel_row(panels):
+    """Keep the views in a row at the same scale, with a caption above each."""
+    width = max(image.width for _, image in panels)
+    height = max(image.height for _, image in panels)
+    row = Image.new("RGB", (width * len(panels), height + 52), "white")
+    pen = ImageDraw.Draw(row)
+    font = ImageFont.load_default(size=24)
+    for index, (caption, image) in enumerate(panels):
+        x = index * width + width // 2
+        pen.text((x, 26), caption, fill="#192d45", font=font, anchor="mm")
+        row.paste(image, (x - image.width // 2, 52 + (height - image.height) // 2))
+    return row
+
+
+def preparation_views():
+    orange = "#d94b00"
+    blue = "#006bc7"
+    grip = [((x, 0, z), 5, orange) for x, z in printed.GRIP_SCREWS]
+    head = [((x, 0, z), 5, orange) for x, z in printed.HEAD_SCREWS]
+    cup = ((L.WHEEL_X, 0, L.WHEEL_Z), L.CUP_BORE_RADIUS + 2, blue)
+    usb = (L.GRIP * Pos(0, 0, L.USB_PANEL_BOTTOM - 6)).position
+    seam = right_only + [mesh(printed.cord) + (np.array([0, 173, 125]),)]
+    outside = (0, 1, 0)
+    inside = (0, -1, 0)
+    panel_row([
+        ("Right outside", draw(right_only, outside, Z, 3, highlights=grip + [cup])),
+        ("Left outside", draw(left_only, inside, Z, 3, highlights=head)),
+        ("Right inside", draw(seam, inside, Z, 3, highlights=[(tuple(usb), 12, blue)])),
+    ]).save(L.OUT / "guide/a1_supports.png")
+
+    # Highlight the actual bearing contact face. The drain interrupts the ledge.
+    x, z = L.WHEEL_X, L.WHEEL_Z
+    seat_y = -L.HEAD_HALF_WIDTH + L.CUP_DEPTH
+    detail = printed.housing_right & box(x - 15, x + 15, -L.HEAD_HALF_WIDTH - 1, seat_y + 9, z - 17, z + 15)
+    seat = [face for face in detail.faces() if face.bounding_box().size.Y < 0.001 and abs(face.center().Y - seat_y) < 0.001]
+    highlight = mesh(Pos(0, -0.02, 0) * Compound(seat)) + (np.array([255, 115, 0]),)
+    close_up = meshes_of({"housing_right": detail}) + [highlight]
+    panel_row([
+        ("Bearing cup", draw(close_up, outside, Z, 11)),
+        ("View into the recess", draw(close_up, (0.32, 1, -0.22), Z, 11)),
+    ]).save(L.OUT / "guide/a2_shoulder.png")
+
+    rows = []
+    for name, label, direction in [
+        ("wheel", "Wheel shaft", (-0.55, -1, -0.35)),
+        ("trigger", "Trigger pivot", (0.45, 1, -0.3)),
+    ]:
+        magnet = name + "_magnet"
+        empty = meshes_of({name: parts[name]})
+        fitted = empty + meshes_of({magnet: parts[magnet]})
+        target = (tuple(parts[magnet].center()), 6, blue)
+        rows.append(panel_row([
+            (label + " · empty", draw(empty, direction, Z, 8, highlights=[target])),
+            (label + " · magnet fitted", draw(fitted, direction, Z, 8)),
+        ]))
+    page = Image.new("RGB", (max(row.width for row in rows), sum(row.height for row in rows)), "white")
+    top = 0
+    for row in rows:
+        page.paste(row, ((page.width - row.width) // 2, top))
+        top += row.height
+    page.save(L.OUT / "guide/a4_magnets.png")
+
+
 views = {
     "view_right": (whole, (0, 1, 0), Z, 6, None),
     "view_left": (whole, (0, -1, 0), Z, 6, None),
@@ -355,6 +426,7 @@ for number, (name, (done, groups, forward)) in enumerate(guide.items(), start=1)
     views[f"guide/{number:02d}_{name}"] = (step(done, groups, crops.get(name), removed), forward, Z, scale, None)
 
 (L.OUT / "guide").mkdir(parents=True, exist_ok=True)
+preparation_views()
 for name, (meshes, forward, up, scale, cut_depth) in views.items():
     draw(meshes, forward, up, scale, cut_depth).save(L.OUT / f"{name}.png")
     print(L.OUT / f"{name}.png")

@@ -66,15 +66,41 @@ Do not use hot glue. It softens at about 60 °C in a car in the sun.
 
 ![A1 to A5. Remove support, check the bearing ledge, trim the spring legs, seat the magnets and enter boot mode.](images/assembly/preparation.svg)
 
-These are schematic views. The bearing cup is the large round recess on the outside of the right half. The seam is the flat edge where the two halves meet.
+### A1. Clear the printed supports
 
-| | Do | Check |
-| --- | --- | --- |
-| A1 | Remove the supports from the cup, the screw wells, the USB recess, and the seam wall. | No strings or blobs in the gasket groove. |
-| A2 | Remove any raised support marks from the narrow ledge inside the cup. Keep it flat and avoid sanding the deeper magnet well. | A bearing slides in by hand and lies flat. |
-| A3 | Measure each straight leg from where it leaves the coil. Trim both wheel spring legs to 18.5 mm and both trigger spring legs to 14.5 mm. File the burrs off. | The two springs are different parts. The wheel spring has the thicker wire, 1.0 mm. |
-| A4 | Put a drop of [magnet glue](#magnets) into the magnet pocket at the end of the wheel shaft and in the round end of the trigger pivot opposite the spring pocket. Press one magnet into each pocket. Allow the full cure time specified for the adhesive. | ⚠ The magnet does not stand out of the end face. |
-| A5 | Hold BOOT on the XIAO, connect its USB socket directly to the PC, then release BOOT. From `firmware/`, run `cargo run --release` with `picotool` installed. | Check that the gamepad and serial port appear on a normal boot. Test the recovery buttons in step 10 before closing. |
+The views below show the finished prints after support removal. Identify the **right half** by the large circular bearing cup near the top. The **left half** has six deep screw wells around the head.
+
+![CAD views of both housing exteriors and the right interior. Orange circles mark screw wells. Blue circles mark the bearing cup and USB recess. Green traces the gasket groove.](images/assembly/a1_supports.png)
+
+- **Outside the right half** — Clear the large bearing cup (blue) and the three screw wells in the grip (orange).
+- **Outside the left half** — Clear the six screw wells around the head (orange).
+- **Inside** — Clear both halves of the USB recess at the foot of the grip (blue). Follow the green loop around the right half. This is the gasket groove. Remove support from under the surrounding ledge and clear any loose strands from the groove. Keep the raised wall and its flat sealing surface intact.
+
+### A2. Check the bearing shoulder
+
+Look straight into the large cup circled in A1. The orange ledge below supports the outer edge of the first bearing. The shaft and magnet extend into the deeper central well.
+
+![Close-up of the actual wheel cup from the front and at an angle. Orange marks the bearing shoulder.](images/assembly/a2_shoulder.png)
+
+Try one bearing by hand. It should sit flat without rocking. If it rocks on a raised support mark, remove just that mark with fine abrasive and try again. Leave the central well and the narrow drain slot at the bottom untouched. Remove the bearing until step 15.
+
+### A3. Trim both spring legs
+
+Measure each straight leg from where it leaves the coil, as shown in the overview. Trim both legs of the thicker wheel spring (1.0 mm wire) to 18.5 mm. Trim both legs of the trigger spring (0.8 mm wire) to 14.5 mm. File the burrs off.
+
+### A4. Glue a magnet into each pivot
+
+Turn the wheel over so the shaft points toward you. Turn the trigger so you see the round pivot on the side opposite the spring pocket. The left column shows the empty pockets circled in blue. The purple discs on the right show the finished fit.
+
+![CAD views before and after fitting the two magnets. One goes in the end of the wheel shaft, the other in the trigger pivot.](images/assembly/a4_magnets.png)
+
+Put a small drop of [magnet glue](#magnets) in each pocket and press in one magnet. Wipe away excess glue. Allow the full cure time specified for the adhesive.
+
+⚠ Sight across each end face from the side. The magnet must sit flush with the surrounding plastic. A proud magnet can scrape the sensor wall.
+
+### A5. Flash the XIAO
+
+Hold BOOT on the XIAO, connect its USB socket directly to the PC, then release BOOT. From `firmware/`, run `cargo run --release` with `picotool` installed. Check that the gamepad and serial port appear on a normal boot. Test the recovery buttons in step 10 before closing.
 
 ## B. Inserts
 
