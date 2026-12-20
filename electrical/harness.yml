@@ -7,7 +7,7 @@ connectors:
     pinlabels: [VBUS, D-, D+, GND]
   MCU:
     type: XIAO RP2040
-    pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27, D2/GP28]
+    pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27]
   STEERING:
     type: AS5600 breakout
     pinlabels: [VCC, GND, SDA, SCL]
@@ -17,10 +17,7 @@ connectors:
   BRAKE:
     type: Push button
     pinlabels: [A, B]
-  TOGGLE_SIDE:
-    type: Push button
-    pinlabels: [A, B]
-  SPARE:
+  FLIP_SIDE:
     type: Push button
     pinlabels: [A, B]
 
@@ -29,7 +26,7 @@ cables:
     wirecount: 4
     length: 175 mm
     colors: [RD, WH, BU, BK]
-    notes: The pigtail of the jack, spliced in the head to the pigtail of the plug. CC1 and CC2 stay unused.
+    notes: The pigtail of the jack, spliced in the head to the pigtail of the plug. The jack has internal CC pull-downs. Insulate CC1 and CC2 separately. Pot between the four wires in the tunnel.
   W_STEERING:
     wirecount: 4
     length: 60 mm
@@ -42,13 +39,9 @@ cables:
     wirecount: 2
     length: 100 mm
     colors: [GN, BK]
-  W_TOGGLE_SIDE:
+  W_FLIP_SIDE:
     wirecount: 2
     length: 80 mm
-    colors: [GN, BK]
-  W_SPARE:
-    wirecount: 2
-    length: 40 mm
     colors: [GN, BK]
 
 connections:
@@ -65,8 +58,5 @@ connections:
     - W_BRAKE: [1-2]
     - BRAKE: [A, B]
   - - MCU: [D1/GP27, GND]
-    - W_TOGGLE_SIDE: [1-2]
-    - TOGGLE_SIDE: [A, B]
-  - - MCU: [D2/GP28, GND]
-    - W_SPARE: [1-2]
-    - SPARE: [A, B]
+    - W_FLIP_SIDE: [1-2]
+    - FLIP_SIDE: [A, B]

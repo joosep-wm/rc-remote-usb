@@ -163,7 +163,6 @@ def exploded(parts):
         "housing_left": (0, 75, 0),
         "housing_insert_grip": (0, 75, 0),
         "button_0": (0, 75, 0),
-        "button_2": (0, 75, 0),
         "housing_screw": (0, 150, 0),
         "housing_screw_grip": (0, -150, 0),
         "cord": (0, 22, 0),
@@ -198,7 +197,7 @@ parts = assembly.parts()
 whole = meshes_of(parts)
 left_only = meshes_of({"housing_left": parts["housing_left"]})
 right_only = meshes_of({"housing_right": parts["housing_right"]})
-left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "housing_insert_grip_2", "button_0", "button_2", "trigger_pin", "usb", "cable_seal_0", "cable_seal_1"]
+left_names = ["housing_left", "housing_insert_grip_0", "housing_insert_grip_1", "housing_insert_grip_2", "button_0", "trigger_pin", "usb", "cable_seal"]
 right_names = [name for name in parts if name not in left_names and "housing_screw" not in name]
 right_names = [name for name in right_names if name not in ["wheel", "wheel_magnet", "wheel_spring", "trigger_spring"]]
 left_equipped = meshes_of({name: parts[name] for name in left_names})
@@ -300,7 +299,7 @@ left_jack = [name for name in left_jack if name not in ("usb_cable", "usb_joint"
 right_sensors = right_inserts + named("trigger_sensor", "wheel_sensor")
 right_buttons = right_sensors + named("button_1", "trigger")
 right_board = right_buttons + named("dev_board", "usb_plug", "usb_cable", "usb_joint", "wire_")
-left_buttons = left_jack + named("button_0", "button_2")
+left_buttons = left_jack + named("button_0")
 closed = right_board + named("cord") + left_buttons
 screwed = closed + named("housing_screw")
 wheel_unit = named("wheel", "ring_upper", "ring_lower")
@@ -312,7 +311,7 @@ guide = {
     "grip_inserts": (["housing_left"], each(named("housing_insert_grip"), (0, -25, 0)), FRONT_RIGHT),
     "pin_and_jack": (
         named("housing_left", "housing_insert_grip"),
-        [(["trigger_pin"], (0, -30, 0)), (["usb"], tuple(along_grip * 45)), (["cable_seal_0", "cable_seal_1"], tuple(along_grip * 25))],
+        [(["trigger_pin"], (0, -30, 0)), (["usb"], tuple(along_grip * 45)), (["cable_seal"], tuple(along_grip * 25))],
         FRONT_RIGHT,
     ),
     "sensors": (
@@ -327,7 +326,7 @@ guide = {
     ),
     "trigger": (right_sensors + ["button_1"], [(named("trigger"), (0, 35, 0))], FRONT_LEFT),
     "trigger_done": (right_sensors + ["button_1"], [(named("trigger"), (0, 0, 0))], FRONT_LEFT),
-    "left_buttons": (left_jack, [(["button_0"], (-35, 0, 0)), (["button_2"], (0, 0, 35))], FRONT_RIGHT),
+    "left_buttons": (left_jack, [(["button_0"], (-35, 0, 0))], FRONT_RIGHT),
     "dev_board": (
         right_buttons,
         [(named("dev_board", "usb_plug"), (0, 30, 0)), (named("usb_cable", "usb_joint", "wire_"), (0, 0, 0))],

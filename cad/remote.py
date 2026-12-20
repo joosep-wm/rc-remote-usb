@@ -23,6 +23,10 @@ export_stl(assembly.OUTER_RIGHT_DOWN * (printed.housing_right & wheel_zone), L.O
 export_stl(assembly.OUTER_RIGHT_DOWN * (printed.housing_right & trigger_zone), L.OUT / "trigger_test_right.stl")
 export_stl(assembly.OUTER_LEFT_DOWN * (printed.housing_left & trigger_zone), L.OUT / "trigger_test_left.stl")
 
+# Keep the tunnel in its actual print orientation for an adhesion and leak test.
+tunnel_zone = L.GRIP * box(-8, 8, 0, 14, L.CHAMBER_TOP - 3, L.TUNNEL_TOP + 1)
+export_stl(assembly.OUTER_LEFT_DOWN * (printed.housing_left & tunnel_zone), L.OUT / "tunnel_test.stl")
+
 children = []
 for name, shape in assembly.parts().items():
     child = copy.copy(shape)

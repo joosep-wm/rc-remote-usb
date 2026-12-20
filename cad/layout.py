@@ -262,7 +262,7 @@ WHEEL_BOARD_SLIDE = 23.0
 WHEEL_BOARD_CLEARANCE = 0.25
 WHEEL_BOARD_ENTRY = 30.0
 # The seam wall above the board is thinner by this gap, so the board slides below it.
-WHEEL_SHELF_GAP = 0.6
+WHEEL_SHELF_GAP = 0.3
 # The chip slides to its well in a channel in the back of the cup.
 CHIP_CHANNEL_HALF_WIDTH = SENSOR["chip_length_mm"] / 2 + 0.5
 CHIP_WELL_RADIUS = 4.5
@@ -323,7 +323,6 @@ LED_DIMPLE_RADIUS = 2.0
 # The dimple is a cone, so the LED shows from the side.
 LED_DIMPLE_TOP_RADIUS = 5.0
 LED_BOSS_RADIUS = LED_DIMPLE_TOP_RADIUS + WALL
-# The fin is behind the nut pocket of the top button.
 FIN_X = (XIAO_X - XIAO["pcb_length_mm"] + 0.4, XIAO_X - XIAO["pcb_length_mm"] + 2.4)
 
 # Buttons. Each one is (x, y, z) of the hole centre on the outer face.
@@ -336,7 +335,6 @@ PANEL_MARGIN = 0.3
 NUT_POCKET_RADIUS = BUTTON["nut_diameter_mm"] / 2 + 1.1
 NUT_POCKET_DEPTH = 9.0
 BACK_BUTTONS = [(HEAD_BACK, BUTTON_Y, 22.0), (HEAD_BACK, -BUTTON_Y, 22.0)]
-TOP_BUTTON = (8.0, BUTTON_Y, HEAD_TOP)
 
 # USB port, in the grip frame.
 USB_FACE_DEPTH = 10.0
@@ -356,13 +354,9 @@ TUNNEL_X = (-3.5, 3.5)
 TUNNEL_Y = (3.0, 9.0)
 # The grip leans, so the tunnel is longer than the wall that it goes through.
 TUNNEL_TOP = CHAMBER_TOP + 18.0
-CABLE_SEAL = PARTS["cable_seal"]
-CABLE_SEAL_SQUEEZE = 0.2
-# The two O-rings on the cable seal in a round bore at the chamber end of the tunnel.
-CABLE_BORE_RADIUS = USB["cable_diameter_mm"] / 2 + CABLE_SEAL["diameter_mm"] * (1 - CABLE_SEAL_SQUEEZE)
+# Pot the separate wires of the Adafruit 6153 in the chamber end of the tunnel.
+CABLE_BORE_RADIUS = 3.45
 CABLE_BORE_TOP = CHAMBER_TOP + 10.0
-# The upper ring closes the bore at its top, so the sealed cavity stays above the bottom of the head.
-CABLE_SEAL_HEIGHTS = (CHAMBER_TOP + 5.0, CABLE_BORE_TOP - CABLE_SEAL["diameter_mm"] / 2)
 USB_CABLE_BEND = 8.0
 # The pigtail of the jack needs this length beyond the joint, for the JST plug that is cut off and for the splice.
 USB_SPLICE_LENGTH = 20.0

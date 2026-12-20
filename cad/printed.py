@@ -278,7 +278,7 @@ xiao_rear = L.XIAO_X - L.XIAO["pcb_length_mm"]
 xiao_top = L.XIAO_Z + L.XIAO["pcb_thickness_mm"]
 xiao_edge = L.XIAO_Y + L.XIAO["pcb_width_mm"] / 2 + 0.2
 
-BUTTON_PLACES = [Pos(*position) * Rot(0, -90, 0) for position in L.BACK_BUTTONS] + [Pos(*L.TOP_BUTTON)]
+BUTTON_PLACES = [Pos(*position) * Rot(0, -90, 0) for position in L.BACK_BUTTONS]
 nut_pocket = cyl_z(0, 0, L.NUT_POCKET_RADIUS, -L.PANEL - L.NUT_POCKET_DEPTH, -L.PANEL)
 nut_pockets = [place * nut_pocket for place in BUTTON_PLACES]
 

@@ -63,7 +63,7 @@ width_mm = 5.0
 
 [button]
 part = "Same Sky PB2-M-BK-R-67, IP67 momentary push button, M12x0.75 panel thread"
-quantity = 3
+quantity = 2
 digikey = "2223-PB2-M-BK-R-67-ND"
 # The cutout and the body have one flat. Each flat width is from the flat to the far side of the circle.
 cutout_diameter_mm = 12.0
@@ -93,7 +93,7 @@ flange_thickness_mm = 2.0
 panel_thickness_max_mm = 7.0
 nut_across_flats_mm = 14.0
 nut_thickness_mm = 3.0
-# The pigtail length includes the JST PH plug. The cable diameter is an estimate.
+# The pigtail length includes the JST PH plug. The diameter estimates the grouped wires at the tunnel.
 cable_diameter_mm = 4.5
 cable_length_mm = 175.0
 
@@ -193,12 +193,9 @@ diameter_mm = 2.0
 part = "Silicone wire, 26 AWG"
 quantity = 1
 
-# Choose the inner diameter 0 to 0.5 mm below the measured diameter of the pigtail cable.
 [cable_seal]
-part = "NBR O-ring 4 x 1.5 mm, 70 Shore A"
-quantity = 2
-inner_diameter_mm = 4.0
-diameter_mm = 1.5
+part = "Waterproof two-part potting compound compatible with the printed shell and wire insulation"
+quantity = 1
 
 [magnet_glue]
 part = "Cyanoacrylate gel glue for the two magnets"

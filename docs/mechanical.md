@@ -30,7 +30,7 @@ The grip is outside the sealed volume. It holds only the USB receptacle and its 
 - Each of them carries a diametric magnet that turns in front of a closed wall.
 - The AS5600 sensor sits inside the sealed volume, behind that wall, on the axis of the magnet.
 - The wall between the magnet and the sensor is 1.2 mm thick.
-- The buttons seal with their own O-rings. Two O-rings seal the USB cable.
+- The buttons seal with their own O-rings. Potting seals the USB wires.
 
 ## Steering wheel
 
@@ -42,7 +42,7 @@ The grip is outside the sealed volume. It holds only the USB receptacle and its 
 | Return | One catalog torsion spring, Gutekunst T-18584R: stainless, wire 1.0 mm, inner diameter 11.5 mm, 5.25 coils |
 | Bearings | Two S6800ZZ stainless steel bearings, 10x19x5 mm. This is a standard size |
 | Sensor resolution | About 800 steps from lock to lock (12 bits for 360 degrees, 70 degrees used) |
-| Magnet to chip gap | 1.9 mm: 0.5 mm air, 1.2 mm wall, 0.2 mm air. It is 2.9 mm at most: the wheel pulled out by 0.5 mm and the board loose in its pocket |
+| Magnet to chip gap | 1.9 mm: 0.5 mm air, 1.2 mm wall, 0.2 mm air. The sampled gap reaches 2.67 mm with the wheel pulled out by 0.5 mm, the board lifted by 0.2 mm and tilted by 0.15° |
 
 Mechanism:
 
@@ -169,7 +169,7 @@ A leg that moves on in this sense adds wire to the coil. The seat moves the two 
 | Trigger at full push, 12 degrees | 87 degrees | 43 N mm | 69 % |
 
 The torque is the wound angle times the rate. The rate is the largest torque divided by the largest angle: 0.77 N mm for each degree for the wheel and 0.49 for the trigger.
-The wheel torque of 54 N mm is about 2.2 N at the rim of the wheel. The trigger torque of 37 N mm is about 0.9 N at the finger.
+The wheel torque of 54 N mm is about 2.2 N at the rim of the wheel. For a horizontal pull, the initial trigger force is 37 N mm / 32 mm, about 1.16 N. At full pull the same contact point is about 27 mm below the pivot, giving 49 N mm / 27 mm, about 1.8 N. Both estimates exclude friction.
 The bending stress at full travel is 820 MPa in the wheel spring and 980 MPa in the trigger spring. The catalog limit is about 1220 MPa.
 The inside of the coil gets smaller when the spring winds: 10.6 mm for the wheel and 6.7 mm for the trigger at the catalog limit. Each mandrel is smaller than that.
 
@@ -189,8 +189,8 @@ The sensor board is the Seeed Grove AS5600 board. Its outline in the CAD comes f
 - The finger of the wheel sensor board is 3.4 mm wide and stands at the upper edge of the board. The connector and the plug are 0.45 mm and 1.6 mm from it.
 - The board has three holes of 2.2 mm in round ears: two at the far end and one at the near end. No pin goes into these holes.
 - The far end of the wheel sensor board points to the rear and down by 15 degrees. In that position the far end is in the open part of the cavity.
-- The pocket of the wheel sensor board has 0.25 mm of clearance at the sides and 0.6 mm above the board. The seam wall above the pocket is 3.05 mm thick.
-- Nothing presses the wheel sensor board to the sensor wall. The toe lets the far end lift by 0.2 mm, and the seam wall lets the near end lift by 0.6 mm. The chip is then 0.5 mm farther from the magnet.
+- The pocket of the wheel sensor board has 0.25 mm of clearance at the sides and 0.3 mm above the board. The seam wall above the pocket is 3.35 mm thick.
+- Nothing presses the wheel sensor board to the sensor wall. The toe lets the far end lift by 0.2 mm, and the seam wall lets the near end lift by 0.3 mm. This limits tilt while leaving room to slide the board in.
 - The end of the pocket has no clearance. The board stops there with its chip on the wheel axis. The finger is 0.2 mm behind the board.
 - The far end of the trigger sensor board points up by 7 degrees. In that position the wall below the board is 2.4 mm or more.
 - The room above the trigger sensor board has two 45 degree sides. Its ceiling is the sensor wall.
@@ -225,13 +225,11 @@ A stand-in shows that one path exists. A real wire is flexible and takes its own
 | Steering | Wheel sensor board | 3.5 mm | 35 mm | 60 mm |
 | Throttle | Trigger sensor board | 3.5 mm | 43 mm | 70 mm |
 | Brake | Left back button | 2.8 mm | 70 mm | 100 mm |
-| Toggle side | Right back button | 2.8 mm | 58 mm | 80 mm |
-| Spare | Top button | 2.8 mm | 15 mm | 40 mm |
+| Flip side | Right back button | 2.8 mm | 58 mm | 80 mm |
 
 - Each cut length is the path length plus 20 mm for the two ends, to the next 10 mm. `electrical/harness.yml` has the cut lengths.
 - Each bundle bends with a radius of 6 mm. The wires of a sensor go straight for 9 mm beyond the plug.
 - Four bundles end below the dev board, in 4 rows along the board. The middle of each row is 3.75 mm below the board.
-- The wires of the top button leave its terminals to the side and end at the edge of the dev board. The finger of the wheel sensor board is 2.5 mm below these terminals.
 
 The section USB-C port describes the path of the USB cable.
 
@@ -240,8 +238,7 @@ The section USB-C port describes the path of the USB cable.
 | Button | Position | Half | Operated by |
 | --- | --- | --- | --- |
 | Brake | Back of the head | Left | Thumb of the grip hand |
-| Toggle side | Back of the head | Right | Thumb of the grip hand |
-| Spare | Top of the head | Left | Wheel hand |
+| Flip side | Back of the head | Right | Thumb of the grip hand |
 
 Each button sits in a round hole with one flat, in a flat panel that is 3.0 mm thick.
 The data sheet gives a hole of 12 mm, with 11.6 mm from the flat to the far side. The CAD adds 0.1 mm on each side for the print: 12.2 mm and 11.8 mm.
@@ -294,7 +291,7 @@ PETG creeps under a constant load. With one third of the modulus, the wall bends
 ## USB-C port
 
 The port is a small panel jack with a wire pigtail: Adafruit 6153. A 90 degree USB-C plug with a 4-wire pigtail goes into the dev board. A solder joint in the head connects the two pigtails.
-Its position protects it from rain, and two O-rings on the cable keep the sealed volume closed.
+Its position protects it from rain, and the wire tunnel has a potted feedthrough.
 
 - The jack sits at the bottom of the grip and faces down. Its face is 10 mm deep in a round recess of 18 mm. The wall of the recess is a drip edge.
 - The jack has an M11 thread with two flats, a flange of 13.8 mm, and a hex nut of 14 mm across the flats.
@@ -304,16 +301,13 @@ Its position protects it from rain, and two O-rings on the cable keep the sealed
 - The cable of the jack leaves the chamber through a tunnel in the left half, 3 mm below the seam face. The tunnel is 7 mm x 6 mm and 18 mm long.
 - The tunnel goes below the gasket and ends in the sealed volume of the head.
 - The grip seam has no gasket, so water gets into the chamber through the seam. The tunnel is in the left half only, so it is the place for the seal.
-- The first 10 mm of the tunnel is a round bore of 6.9 mm. Two NBR O-rings 4 x 1.5 mm sit on the cable in the bore, 5 mm deep and at the end of the bore. Each ring has 20 % squeeze. You can pull them out again.
-- The bore comes from the cable diameter. The 4.5 mm is an estimate, so measure the pigtail before you print.
-- If the rings leak, epoxy putty fills the bore in their place.
+- The first 10 mm of the tunnel is a 6.9 mm round bore. The [6153](https://www.adafruit.com/product/6153) has separate leads. An O-ring around the bundle leaves gaps between wires. Fill the bore and the gaps with waterproof potting compound. This makes jack replacement difficult.
+- The model assumes a 4.5 mm bundle and perfect adhesion. Test the actual insulation and printed bore before assembly.
 - Above the tunnel, the cable goes up to the joint. The joint is 18 mm long and 7 mm in diameter.
 - Above the joint, the pigtail of the plug goes up and turns to the plug. The plug turns its cable to the side, towards the left half, above the rows of the other wires. The cable bends with a radius of 8 mm.
 
-The body is IP65. The port is not IP65.
-The port is at the bottom of the grip, so water does not enter it in normal use. A water jet from below can wet the contacts.
-Wet contacts with power on them corrode, so dry the port before you connect a cable.
-The remote is for private use, so the owner accepts this limit.
+IP65 is a target for the head. The geometry check assumes a continuous seal and cannot establish an ingress rating.
+Water can reach the recessed USB contacts. Dry the port before connecting a cable.
 
 ## Printed parts
 
@@ -343,10 +337,11 @@ The bearing shoulder of the cup is a flat ring of 1.55 mm. It prints on the supp
 `make cad` writes one STEP file for each part in its assembly position and one STL file in its print orientation.
 It also writes `remote.step` with all printed parts and all purchased parts.
 It also writes `reach_test.stl`: the outer shape and the trigger in its rest position, as one solid piece.
-It also writes three test pieces. Each one is a cut of a housing half.
+It also writes four test pieces. Each one is a cut of a housing half.
 
 | File | Content |
 | --- | --- |
+| `tunnel_test.stl` | Section of the left half around the USB feedthrough. Test the seal on wire scraps before potting the jack |
 | `wheel_test.stl` | The right half around the cup, 52 mm x 42 mm, with the 4 inserts of the ring and the posts of the wheel sensor board |
 | `trigger_test_right.stl` | The right half around the slot, 66 mm x 39 mm, with the socket, the sensor bay, and 3 inserts |
 | `trigger_test_left.stl` | The left half around the slot, with the pin hole, the spring seat, the nose peg, and 3 screw wells |
@@ -379,7 +374,7 @@ It also writes three test pieces. Each one is a cut of a housing half.
 - The trigger stays 6 mm or more from the grip at full pull.
 - The ring stops the wheel after 0.5 mm of axial play.
 - Each ring half goes on along the shaft, 2.5 mm off the axis, and then slides to the axis, with no collision. The spring legs are pressed together by 4 degrees each.
-- Each magnet to chip gap is 3 mm at most with the magnet at the far end of its axial play and the board loose in its seat. The check lifts the board and then tilts it around its far end, until the housing stops it.
+- With full axial play and a loose board, the wheel gap must stay at or below 2.7 mm and the trigger gap at or below 3 mm. The wheel reserves 0.3 mm for print and assembly variation. The check lifts the board and then tilts it around its far end, until the housing stops it.
 - Each sensor wall is 1.2 mm. Each magnet to chip gap is 0.5 mm to 3 mm. Each chip is on the magnet axis.
 - The housing holds the wheel chip within 0.25 mm of the magnet axis. A board that moves 0.3 mm along its face collides.
 - Each steel part is 3 mm or more from each magnet, at each end of the axial play. The steel parts are the bearings, the springs, the pin, and the screws.
@@ -428,9 +423,21 @@ The check does not test these points:
 ## Test sequence
 
 1. Print `reach_test` with supports and a low infill. Check the fit of the grip in the hand, the positions of the finger grooves, and the reach of the finger to the two bars of the trigger loop.
-2. Print `wheel_test`, the wheel, and the two ring halves. Then check the bearing fit, the spring, and the magnet gap.
+2. Print `wheel_test`, the wheel, and the two ring halves. Check the bearing fit and spring. Measure the board thickness and dry-fit the sensor under the shelf. It should slide to the stop without flexing. Remove support residue before adjusting the 0.3 mm clearance. With both bearings installed, check magnet status and angle across the full sweep both seated and pulled out. Repeat with the halves closed to include the retaining toe.
 3. Print `trigger_test_right`, `trigger_test_left`, and the trigger. Close the two pieces with 3 screws. Then check the pivot, the spring, and the end stops.
 4. Print both halves, close them with a paper towel inside, and spray the housing with a shower for 5 minutes.
+
+### Wheel spring creep test
+
+The upper ring carries the two stationary posts. A second wheel alone misses those posts. Use the same PETG spool, orientation, perimeters and infill as the working parts.
+
+1. Print a second `wheel_test`, `ring_upper`, `ring_lower` and `wheel`. Fit four inserts, four ring screws, two bearings and a T-18584R trimmed as in [assembly](assembly.md). Omit the magnet and electronics for the heated rig. Keep the first assembly at room temperature as a control.
+2. Before assembly, measure across the outer faces of the two posts at their tips. Mark the measuring points and photograph them with a scale. After assembly, cycle the wheel 20 times. Mark the centre on the rim and housing. Release from each stop five times and record the spread. Measure the tangential pull at the 25 mm rim at 10° each way with a small spring scale. Record each rig's own baseline.
+3. Leave both springs installed at normal centred preload. Put the test rig in a temperature-controlled filament dryer or dedicated test oven. Check the actual temperature beside the part with a separate probe, including overshoot, before loading. Support the housing with the wheel free. Start with 24 hours at 50 °C. Follow the equipment's operating limits. [Temperature control guidance](https://help.prusa3d.com/article/drying-filament_332086)
+4. Cool the assembled rig to room temperature for two hours. Repeat the checks on both rigs. If stable, extend exposure to 72 hours total at 50 °C, cool and repeat. Inspect for cracking, leaning, rubbing and spring escape. After the last run, remove the spring and remeasure the post spacing after an hour unloaded.
+5. Proposed V1 rejection criteria are any missed return or visible damage, centre shift over 1° (0.44 mm at the rim), over 15% loss of pull in either direction, or over 0.2 mm permanent change in post spacing. Repeat borderline readings and compare with the control. If force drops with stable post spacing, check the wheel prongs and free spring angle too.
+
+This is a screening test. It gives no conversion from hours at 50 °C to service life. If the posts spread permanently, increase the root section and rerun the sweep and ring installation checks.
 
 ## Open points
 
@@ -438,11 +445,11 @@ Measure before the final print. The CAD uses an estimate for each of these value
 
 - The nut of the push button: 16 mm across, 2 mm thick. The height of the bezel: 4.6 mm, scaled from the drawing.
 - The 90 degree USB plug: 12 mm from the socket face, 12.4 mm wide, 6.5 mm thick, with a cable of 3.5 mm. It is a generic part with no drawing. Buy it first and measure it.
-- The cable of the USB jack: 4.5 mm in diameter.
+- The grouped wires of the USB jack occupy an estimated 4.5 mm diameter.
 - The thickness of the Grove sensor board: 1.6 mm. No drawing states it.
 - The plug of the Grove cable: 10 mm x 5 mm, and 8 mm long beyond the connector with the bend of the wires.
 - The fit of the bearing in the cup and of the shaft in the bearing. The CAD has 0.1 mm and 0.05 mm clearance.
-- The axial play of the wheel: 0.5 mm. The magnet gap allows 0.6 mm at most. Use more play if the wheel does not return to center.
+- The axial play of the wheel: 0.5 mm. If the wheel binds, check for debris and a raised bearing shoulder before changing the play. Check the sensor gap again after any adjustment.
 - The fit of the dowel pin in the left half and in the trigger. The CAD has a 3.0 mm hole and a 3.3 mm hole.
 - The fit of the trigger journal in its socket. The CAD has 0.3 mm clearance on the radius.
 
@@ -456,7 +463,7 @@ Checks on the test prints:
 
 - Print quality:
   - The roof of the trigger sensor bay and the sensor wall are bridges of 21.3 mm and 17.5 mm. Check them for sag.
-  - The seam wall has flat overhangs above the board pockets when the right half prints. Above the wheel sensor board it is 3.05 mm thick, and 1.55 mm under the groove.
+  - The seam wall has flat overhangs above the board pockets when the right half prints. Above the wheel sensor board it is 3.35 mm thick, and 1.85 mm under the groove.
   - The bearing shoulder of the cup prints on support. A rough shoulder moves the wheel out and uses a part of the axial play. Sand it.
   - The end stop of the trigger is a face of 2 mm x 15 mm. The stop blocks of the wheel are 13 degrees wide. The finger of the wheel sensor board is a post of 3.4 mm x 10 mm, 28 mm high. Check them for strength and wear.
   - The collar that holds the wheel is 0.6 mm wider than the hole of the ring on each side. Check that a pull on the wheel does not break it.
@@ -472,19 +479,56 @@ Checks on the test prints:
   - The positions of the finger grooves are an estimate for a large hand. Change `FINGER_GROOVES` in `cad/layout.py` if a ridge lies under a finger.
   - The palm notches are a strip of 7.7 mm on the seam. If the grip slips, increase `PALM_NOTCH_DEPTH`.
   - The well of the back grip screw is in the hand zone. Remove the screw from `GRIP_SCREWS` if the hand feels it. The thumb can reach the two lower wells of the head screws, 5 mm above the grip.
-  - The wheel needs about 2.2 N at the rim and the trigger about 0.9 N at the finger. Change the angle of the V in `cad/layout.py` if the feel is wrong. A larger V gives less torque. On a pull, friction at the pin can take about 30 % of the spring torque.
+  - The wheel needs about 2.2 N at the rim and the trigger about 1.16 N at the start of a horizontal pull. Change the angle of the V in `cad/layout.py` if the feel is wrong. A larger V gives less torque. On a pull, friction at the pin can take about 30 % of the spring torque.
   - The springs get a preload of 70 and 75 degrees, and the trigger spring is at 79 % of its largest angle at full pull. Check that the springs do not take a set.
 - Shower test:
   - The top edge has no screw for 66.5 mm, and the seam wall bends by 4 % of the cord squeeze there. If it leaks, print the halves again with less warp.
   - The LED window is 3 lines of the print under a cone that holds water. Fill the cone with clear epoxy if it leaks.
-  - The two O-rings in the tunnel are the only seal of the USB cable. The cable diameter is an estimate.
+  - Check the potting for voids and leaks along each wire after flexing the bundle.
   - The floor of the gasket groove is 1.4 mm thick at one line above the nut recess of the right back button.
 - Sensors:
   - The S6800ZZ bearing is magnetic and 3.6 mm from the wheel magnet. The data sheet of the AS5600 allows 0.25 mm between the magnet axis and the chip centre, and the trigger sensor board has 0.3 mm of clearance. Check the angle signal over the full travel of the wheel and the trigger.
 
-Purchasing:
+## Spring procurement
+
+Buy the standard right-hand stainless springs at catalogue leg length. Trim them during assembly. One remote needs one of each. The [creep test](#wheel-spring-creep-test) uses one extra wheel spring.
+
+| Part | One remote | Remote and test rig |
+| --- | ---: | ---: |
+| [T-18584R wheel spring](https://www.federnshop.com/en/products/torsion_springs/t-18584r.html) | 1 × €5.11 | 2 × €3.60 |
+| [T-18459R trigger spring](https://www.federnshop.com/en/products/torsion_springs/t-18459r.html) | 1 × €5.11 | 1 × €5.11 |
+| Catalogue subtotal before tax and shipping | €10.22 | €12.31 |
+
+The extra wheel spring adds €2.09 at catalogue prices. Compare delivered totals including minimum charges.
+
+1. **Gutekunst direct.** Order through the company. The manufacturer accepts small-quantity enquiries at `order@gutekunst-co.com`. Ask for both quantities in one enquiry. [Price request](https://www.federnshop.com/en/service-and-informations/price_request.html)
+2. **Varson, Estonia.** Ask the Peetri branch at +372 601 4594 whether it can include these two part numbers in a regular order. Exact stock and local pickup need confirmation. [Varson springs](https://varson.ee/en/springs/)
+3. **Rubix.** Both part numbers appear in its European catalogue. Ask whether one branch can supply both in one shipment to Estonia. [Wheel listing](https://at.rubix.com/de/schenkelfeder-rechts/p-G1138000762) and [trigger listing](https://de.rubix.com/de/schenkelfeder-rechts/p-G1138006237)
+
+### Enquiry for Gutekunst
+
+**Subject** — Small company order for T-18584R and T-18459R, delivery to Estonia
+
+> Hello,
+>
+> We are building a handheld controller prototype and would like to purchase standard stainless steel torsion springs through our company in Estonia.
+>
+> Could you quote two alternative orders, each shipped in one parcel to Estonia?
+>
+> - One T-18584R and one T-18459R
+> - Two T-18584R and one T-18459R
+>
+> Please confirm stock, expected dispatch time, minimum order quantities or order value, any small-order fees and the lowest available shipping cost. Could you also tell us how to place a first company order and what VAT or account details you need?
+>
+> If you require a larger order, could you recommend a distributor that sells individual springs in Estonia or elsewhere in the EU?
+>
+> Thank you,
+>
+> Joosep
+
+## Other purchasing notes
 
 - The S6800ZZ bearing is a standard part of many bearing shops. This project names no shop for it.
 - DigiKey does not sell these parts in a small quantity: M3 screws, the 94 x 2 mm silicone O-ring, 26 AWG silicone wire, dowel pins. They need a different shop.
-- The two torsion springs are catalog parts of Gutekunst Federn: T-18584R and T-18459R. The stock, the delivery time, and the shipping cost are not confirmed.
+- A cheaper candidate for the two rear buttons is the [Same Sky PB5-M-BK-R-67](https://www.sameskydevices.com/product/resource/pb5.pdf). The drawing on page 3 gives a 10.75 mm flat-to-opposite-edge cutout and 20.15 mm depth including terminals. The [PB2](https://www.sameskydevices.com/product/resource/pb2.pdf) uses 11.6 mm and 15 mm. Trial routing cleared both rear positions. The production CAD and cart use PB2 throughout. Before adopting PB5, measure its nut, check spanner access, change the rear cutouts and rerun the assembly checks.
 - The 90 degree USB-C plug with a 4-wire pigtail is a generic part from shops such as AliExpress. Its cable must leave the side of the plug, not the top.

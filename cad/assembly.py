@@ -54,11 +54,8 @@ cable_y = sum(L.TUNNEL_Y) / 2
 usb_place = L.GRIP * Pos(0, 0, L.USB_PANEL_TOP)
 usb_cable_top = L.TUNNEL_TOP + 6
 usb = usb_place * purchased.usb_receptacle(L.USB_PANEL, cable_y, usb_cable_top - L.USB_PANEL_TOP)
-cable_seal_height = L.CABLE_SEAL["diameter_mm"]
-cable_seals = [
-    L.GRIP * cyl_z(0, cable_y, L.CABLE_BORE_RADIUS, z - cable_seal_height / 2, z + cable_seal_height / 2) - usb
-    for z in L.CABLE_SEAL_HEIGHTS
-]
+# The wire bundle is a solid envelope. The potting also fills the gaps between wires.
+cable_seal = L.GRIP * cyl_z(0, cable_y, L.CABLE_BORE_RADIUS, L.CHAMBER_TOP, L.CABLE_BORE_TOP) - usb
 # The legs of the trigger spring point forward. The coil lies on the floor of the pocket.
 trigger_spring_place = L.TRIGGER * Pos(0, L.SPRING_POCKET_FLOOR, 0) * Rot(0, 90, 0) * TO_LEFT
 # The legs of the wheel spring point up. The coil lies on the shoulder of the ring.
@@ -80,8 +77,7 @@ FIXED = {
     "dev_board": L.XIAO_PLACE * purchased.dev_board(),
     "usb_plug": L.XIAO_PLACE * purchased.usb_plug(),
     "usb": usb,
-    "cable_seal_0": cable_seals[0],
-    "cable_seal_1": cable_seals[1],
+    "cable_seal": cable_seal,
     "cord": printed.cord,
     "wheel_spring": wheel_spring_place
     * purchased.torsion_spring(L.WHEEL_SPRING, L.WHEEL_LEG_LENGTH, L.WHEEL_LEG_LEAN, L.WHEEL_LEG_LEAN),
@@ -126,7 +122,6 @@ wheel_plug = point(L.WHEEL_BOARD, plug_end, 0, plug_middle)
 trigger_plug = point(L.TRIGGER_BOARD, plug_end, 0, plug_middle)
 brake_end = point(printed.BUTTON_PLACES[0], 0, 0, button_end)
 toggle_end = point(printed.BUTTON_PLACES[1], 0, 0, button_end)
-spare_end = point(printed.BUTTON_PLACES[2], 0, 0, button_end)
 usb_plug_exit = point(
     L.XIAO_PLACE, usb_plug_end - L.USB_PLUG["cable_diameter_mm"], -L.USB_PLUG["plug_width_mm"] / 2, usb_plug_middle
 )
@@ -169,15 +164,6 @@ WIRE_ROUTES = {
             (row_end, L.XIAO_Y - 1.0, row_z),
         ],
     ),
-    # The wires of the top button leave its terminals to the side, above the finger of the wheel sensor board.
-    "wire_spare": (
-        L.PAIR_BUNDLE,
-        [
-            (spare_end[0], spare_end[1] - 2.7, spare_end[2] + 1.4),
-            (spare_end[0], 0.0, spare_end[2] + 1.4),
-            (spare_end[0] - 6, L.XIAO_Y + 11.0, spare_end[2] + 1.4),
-        ],
-    ),
 }
 above_tunnel = along(tunnel_exit, point(L.GRIP, 0, cable_y, usb_cable_top + 10), 6.0)
 behind_plug = (usb_plug_exit[0], cable_y, usb_plug_exit[2])
@@ -215,7 +201,7 @@ INSERTION = {
     "dev_board": DOWN + [Pos(0, 0, 0)],
     "usb_plug": DOWN + [Pos(0, 0, 0)],
 }
-SEALING = ["housing_left", "housing_right", "usb", "cable_seal_0", "cable_seal_1", "cord", "button_0", "button_1", "button_2"]
+SEALING = ["housing_left", "housing_right", "usb", "cable_seal", "cord", "button_0", "button_1"]
 
 
 def wheel_parts(angle):

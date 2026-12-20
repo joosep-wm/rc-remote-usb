@@ -536,9 +536,11 @@ for name, magnet, place, x, z, play in sensors:
     while worst_overlap({"board": lifted(place, lift, tilt + TILT_STEP) * board}, housing, housing_boxes)[0] <= TOUCH:
         tilt += TILT_STEP
     far_gap = (play[-1] * magnet).distance_to(lifted(place, lift, tilt) * chip)
+    # Reserve 0.3 mm of the wheel's gap budget for print and assembly variation.
+    gap_limit = 2.7 if name == "wheel" else 3.0
     report(
-        f"{name} magnet to chip gap is 3 mm at most at the end of the axial play, with the board loose in its seat",
-        far_gap <= 3.0,
+        f"{name} magnet to chip gap is {gap_limit:g} mm at most at the end of the axial play, with the board loose in its seat",
+        far_gap <= gap_limit,
         f"{far_gap:.2f} mm, board {lift:.2f} mm off its seat and tilted by {tilt:.2f} degrees",
     )
     ends = sorted([magnet.center().Y, chip.center().Y])
@@ -610,7 +612,7 @@ if not sealed:
 cavity = sealed[0]
 for name, point in inside_points.items():
     report(f"the sealed cavity holds the {name}", cavity.is_inside(point), f"cavity {mesh_volume(cavity) / 1000:.0f} cm3")
-report("the USB chamber is outside the sealed cavity", not cavity.is_inside(chamber_point), "the cable seals close the tunnel")
+report("the USB chamber is outside the sealed cavity", not cavity.is_inside(chamber_point), "the potting closes the tunnel")
 lowest = cavity.bounding_box().min.Z
 report("the sealed cavity is in the head", lowest >= L.SEAL_BOTTOM, f"its lowest point is {lowest:.1f} mm above the bottom of the head")
 
