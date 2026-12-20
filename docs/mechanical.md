@@ -540,6 +540,6 @@ Send the free-state dimensions in [Return springs](#return-springs). Specify rig
 ## Other purchasing notes
 
 - The S6800ZZ bearing is a standard part of many bearing shops. This project names no shop for it.
-- DigiKey does not sell these parts in a small quantity: M3 screws, the 94 x 2 mm silicone O-ring, 26 AWG silicone wire, dowel pins. They need a different shop.
+- The [assembly shopping list](assembly.md#parts-to-buy) links to the 94 × 2 mm seal, the Grove cable pack and optional 26 AWG wire. Source the M3 screws and dowel pin separately.
 - A cheaper candidate for the two rear buttons is the [Same Sky PB5-M-BK-R-67](https://www.sameskydevices.com/product/resource/pb5.pdf). The drawing on page 3 gives a 10.75 mm flat-to-opposite-edge cutout and 20.15 mm depth including terminals. The [PB2](https://www.sameskydevices.com/product/resource/pb2.pdf) uses 11.6 mm and 15 mm. Trial routing cleared both rear positions. The production CAD and cart use PB2 throughout. Before adopting PB5, measure its nut, check spanner access, change the rear cutouts and rerun the assembly checks.
-- The 90 degree USB-C plug with a 4-wire pigtail is a generic part from shops such as AliExpress. Its cable must leave the side of the plug, not the top.
+- Check the [USB plug candidates](assembly.md#parts-to-buy) against the modeled envelope before printing. The cable must exit sideways toward the left half.

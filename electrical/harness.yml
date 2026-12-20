@@ -7,18 +7,23 @@ connectors:
     pinlabels: [VBUS, D-, D+, GND]
   MCU:
     type: XIAO RP2040
+    notes: "D2 · Join four grounds to one lead.<br/>D3 · Solder to the labelled pads."
     pinlabels: [3V3, GND, D6/GP0, D7/GP1, D4/GP6, D5/GP7, D0/GP26, D1/GP27]
   STEERING:
     type: AS5600 breakout
+    notes: D4 · Plug in the Grove cable.
     pinlabels: [VCC, GND, SDA, SCL]
   THROTTLE:
     type: AS5600 breakout
+    notes: D4 · Plug in the Grove cable.
     pinlabels: [VCC, GND, SDA, SCL]
   BRAKE:
     type: Push button
+    notes: D4 · Touch the loose pair to test.
     pinlabels: [A, B]
   FLIP_SIDE:
     type: Push button
+    notes: D4 · Touch the loose pair to test.
     pinlabels: [A, B]
 
 cables:
@@ -26,22 +31,26 @@ cables:
     wirecount: 4
     length: 175 mm
     colors: [RD, WH, BU, BK]
-    notes: The pigtail of the jack, spliced in the head to the pigtail of the plug. The jack has internal CC pull-downs. Insulate CC1 and CC2 separately. Pot between the four wires in the tunnel.
+    notes: "Steps 4 and 10 · Splice by signal.<br/>Insulate CC1 and CC2 separately."
   W_STEERING:
     wirecount: 4
     length: 60 mm
+    notes: D1 · Cut to 60 mm.
     colors: [RD, BK, WH, YE]
   W_THROTTLE:
     wirecount: 4
     length: 70 mm
+    notes: D1 · Cut to 70 mm.
     colors: [RD, BK, WH, YE]
   W_BRAKE:
     wirecount: 2
     length: 100 mm
+    notes: D1 · Cut to 100 mm.
     colors: [GN, BK]
   W_FLIP_SIDE:
     wirecount: 2
     length: 80 mm
+    notes: D1 · Cut to 80 mm.
     colors: [GN, BK]
 
 connections:

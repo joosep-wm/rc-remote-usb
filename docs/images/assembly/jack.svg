@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" font-family="Arial, sans-serif" font-size="18" fill="#192d45">
+  <title>USB jack in section through the grip, viewed from the side</title>
+  <rect width="900" height="360" fill="#f3f6fa"/>
+  <path d="M400 87V10M420 87V10M440 87V10M460 87V10" stroke="#384d68" stroke-width="8"/>
+  <g stroke="#324960" stroke-width="2">
+    <path d="M272 60H325V122H310V168H355V224H302V306H272ZM588 60H535V122H550V168H505V224H558V306H588Z" fill="#b9c9d8"/>
+    <rect x="357" y="76" width="146" height="154" rx="4" fill="#65798c"/>
+    <path d="M357 88H503M357 98H503M357 108H503M357 118H503" stroke="#d4dee8"/>
+    <path d="M319 123H541L549 132V155L541 164H319L311 155V132Z" fill="#eaa54b"/>
+    <path d="M357 123V164M503 123V164"/>
+    <rect x="332" y="224" width="196" height="28" rx="4" fill="#217979"/>
+    <path d="M381 252V232H479V252" fill="#182634"/>
+    <path d="M313 164H235M332 224H235M246 164V224M239 172L246 164L253 172M239 216L246 224L253 216" fill="none"/>
+    <path d="M195 142H337M195 239H358M583 96H630M522 195H630M546 279H630" fill="none"/>
+  </g>
+  <text x="24" y="68" font-size="22" font-weight="bold">Inside the grip</text>
+  <text x="24" y="148">Jack’s hex nut</text>
+  <text x="24" y="200" font-weight="bold">4.0–4.3 mm gap</text>
+  <text x="24" y="245">Fixed flange</text>
+  <text x="644" y="102">Printed shell</text>
+  <text x="644" y="201">4 mm panel</text>
+  <text x="644" y="285">Recess for host plug</text>
+  <text x="430" y="337" text-anchor="middle" font-weight="bold">USB-C socket faces down</text>
+</svg>

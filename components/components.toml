@@ -190,7 +190,7 @@ inner_diameter_mm = 94.0
 diameter_mm = 2.0
 
 [wire]
-part = "Silicone wire, 26 AWG"
+part = "Flexible 26 AWG stranded hook-up wire for buttons, or use spare Grove leads"
 quantity = 1
 
 [cable_seal]
@@ -202,7 +202,8 @@ part = "Cyanoacrylate gel glue for the two magnets"
 quantity = 1
 
 
-# It is not confirmed that the sensor board ships with a Grove cable. Seeed and DigiKey do not list one in the package.
+# One double-ended cable supplies both sensor plugs. Use spare leads for the buttons.
 [grove_cable]
-part = "Grove cable, 4 pin"
-quantity = 2
+part = "Seeed 110990027, five double-ended 4-pin Grove cables, 20 cm"
+quantity = 1
+digikey = "1597-1089-ND"

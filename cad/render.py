@@ -297,7 +297,8 @@ right_inserts = named("housing_right", "housing_insert_head", "ring_insert")
 left_jack = named("housing_left", "housing_insert_grip", "trigger_pin", "usb", "cable_seal")
 left_jack = [name for name in left_jack if name not in ("usb_cable", "usb_joint", "usb_plug")]
 right_sensors = right_inserts + named("trigger_sensor", "wheel_sensor")
-right_buttons = right_sensors + named("button_1", "trigger")
+trigger_unit = ["trigger", "trigger_magnet", "trigger_spring"]
+right_buttons = right_sensors + ["button_1"] + trigger_unit
 right_board = right_buttons + named("dev_board", "usb_plug", "usb_cable", "usb_joint", "wire_")
 left_buttons = left_jack + named("button_0")
 closed = right_board + named("cord") + left_buttons
@@ -324,8 +325,8 @@ guide = {
         [(["toggle_button"], (-35, 0, 0)), (["toggle_button_nut"], (18, 0, 0))],
         BACK_LEFT,
     ),
-    "trigger": (right_sensors + ["button_1"], [(named("trigger"), (0, 35, 0))], FRONT_LEFT),
-    "trigger_done": (right_sensors + ["button_1"], [(named("trigger"), (0, 0, 0))], FRONT_LEFT),
+    "trigger": (right_sensors + ["button_1"], [(trigger_unit, (0, 35, 0))], FRONT_LEFT),
+    "trigger_done": (right_sensors + ["button_1"], [(trigger_unit, (0, 0, 0))], FRONT_LEFT),
     "left_buttons": (left_jack, [(["button_0"], (-35, 0, 0))], FRONT_RIGHT),
     "dev_board": (
         right_buttons,
@@ -350,7 +351,7 @@ guide = {
 }
 for number, (name, (done, groups, forward)) in enumerate(guide.items(), start=1):
     scale = close_ups.get(name, 4)
-    removed = [(["thread"], (0, 30, -20))] if name == "cut_thread" else []
+    removed = [(["thread"], (0, 70, 10))] if name == "cut_thread" else []
     views[f"guide/{number:02d}_{name}"] = (step(done, groups, crops.get(name), removed), forward, Z, scale, None)
 
 (L.OUT / "guide").mkdir(parents=True, exist_ok=True)

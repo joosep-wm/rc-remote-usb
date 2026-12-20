@@ -13,11 +13,11 @@ The pictures come from the CAD (`make render`). The earlier parts are pale. The 
 | --- | --- | --- |
 | Seeed XIAO RP2040 dev board | 1 | [DigiKey 1597-102010428-ND](https://www.digikey.com/en/products/result?keywords=1597-102010428-ND) |
 | Seeed Grove AS5600 angle sensor board | 2 | [DigiKey 1597-101020692-ND](https://www.digikey.com/en/products/result?keywords=1597-101020692-ND) |
-| Grove cable, 4 pin. The sensor board maybe ships without one | 2 | Seeed or DigiKey |
+| Seeed 110990027, five double-ended 20 cm Grove cables | 1 pack | [DigiKey 1597-1089-ND](https://www.digikey.ee/en/products/detail/seeed-technology-co-ltd/110990027/5482567) or [Lemona Estonia](https://www.lemona.ee/search.html?query=grove+cable) |
 | Neodymium disc magnet 6 x 2.5 mm, diametric | 2 | [DigiKey 469-1075-ND](https://www.digikey.com/en/products/result?keywords=469-1075-ND) |
 | Same Sky PB2 push button, IP67, with nut and O-ring | 2 | [DigiKey 2223-PB2-M-BK-R-67-ND](https://www.digikey.com/en/products/result?keywords=2223-PB2-M-BK-R-67-ND) |
 | Adafruit 6153 USB-C panel jack | 1 | [DigiKey 1528-6153-ND](https://www.digikey.com/en/products/result?keywords=1528-6153-ND) |
-| 90° USB-C plug with a 4-wire pigtail, cable out of the side | 1 | Generic, for example AliExpress |
+| 90° USB-C plug with a 4-wire pigtail, cable out of the side | 1 | [SpeedyFPV four-wire data plug](https://speedyfpv.com/products/3pcs-90-degree-usb-type-c-male-plug-breakout-cable-4-pin) or [DigiKey donor cable](https://www.digikey.com/en/products/detail/my-cable-mart/FE-USB-C90A-01/24387313). Check fit below |
 | E-Z LOK TH-M30-SV M3 heat-set insert | 13 | [DigiKey 5519-TH-M30-SV-ND](https://www.digikey.com/en/products/result?keywords=5519-TH-M30-SV-ND) |
 | Wheel spring Gutekunst T-18584R | 1 | [federnshop.com](https://www.federnshop.com/en/products/torsion_springs/t-18584r.html) |
 | Trigger spring Gutekunst T-18459R | 1 | [federnshop.com](https://www.federnshop.com/en/products/torsion_springs/t-18459r.html) |
@@ -25,8 +25,14 @@ The pictures come from the CAD (`make render`). The earlier parts are pale. The 
 | M3 x 10 cap screw, ISO 4762, A2 | 9 | Generic |
 | M3 x 8 countersunk screw, ISO 10642, A2 | 4 | Generic |
 | Dowel pin 3 x 16 mm, ISO 2338, stainless | 1 | Generic |
-| Silicone O-ring 94 x 2 mm, 60 to 70 Shore A | 1 | Generic |
-| Silicone wire 26 AWG | 1 m | Generic |
+| Silicone O-ring 94 x 2 mm, 60 to 70 Shore A | 1 | [Joint Direct JT-94x2](https://www.jointdirect.fr/joints-toriques/94x2) or [O-ring Stocks ORS15160](https://www.o-ring-stocks.eu/es/junta-torica-94x2-silicona-vmq-mvq-fda-ec19352004-70-shore-a-rojo-ors15160). Choose VMQ silicone, 94 mm inside diameter and 2 mm cross-section |
+| Flexible insulated wire for the buttons | 1 m | Use offcuts from the Grove pack or [26 AWG silicone wire](https://www.digikey.ee/en/products/detail/adafruit-industries-llc/1881/10670002) |
+
+**Sensor leads.** Allow for separate cables. The [package list](https://thepihut.com/products/grove-12-bit-magnetic-rotary-position-sensor-encoder-as5600) lists only the sensor. One 20 cm cable with a Grove plug on each end supplies both leads. Skip the pack if you already have both leads and some flexible wire.
+
+**Button wire.** 26 AWG describes the thickness of the copper conductor. Stranded copper bends easily, and silicone is its flexible insulating jacket. For the lowest cost, cut the plugs off two additional Grove cables and separate out the wires. Keep black for ground and mark both ends of each signal wire.
+
+**USB plug fit.** The 6153 provides the socket in the grip. The XIAO also has a socket, so the other end of the internal harness needs a male USB-C data plug with four wires for power, ground and USB data. The DigiKey option is a complete USB-A to angled USB-C cable. Keep the angled end and cut off the USB-A end after testing. Both links are candidates. Check that the cable exits sideways toward the left half and that the moulding fits the modeled space (12 mm beyond the socket face, 12.4 mm wide, 6.5 mm thick). Dry-fit with the board seated before cutting or potting.
 
 For small company orders and an optional second wheel spring, see [spring procurement](mechanical.md#spring-procurement).
 
@@ -37,7 +43,7 @@ See [adhesives and potting](#adhesives-and-potting) for the material tests.
 | Material | Use | Example |
 | --- | --- | --- |
 | Superglue gel, or two-part epoxy | The two magnets | Any superglue gel |
-| Waterproof two-part potting compound | USB wire tunnel | Test adhesion to the wire insulation and print |
+| Waterproof two-part potting compound | USB wire tunnel | [Westbalt Estonia, ZAL-EP-041, 100 g](https://westbalt.ee/?product=thermal-compound-20g). Test adhesion and leakage on the tunnel print first |
 | Heat-shrink tubing 1.5 mm and 8 mm | The wire joints and the USB joint | |
 | Thin strong thread, 0.3 mm braided line | Holds the wheel spring legs together in steps 16 to 19 | |
 
@@ -53,35 +59,40 @@ Do not use hot glue. It softens at about 60 °C in a car in the sun.
 | Calipers, side cutter, small file | The spring legs and the wire lengths |
 | Vise, or hammer and flat punch | The dowel pin |
 | One 3D-printed tube spanner: 16.2 mm inside, 18.0 mm outside, a 3 mm slot along the side, 30 mm long | The button nuts. The slot lets the tube go on over the wires |
+| Multimeter and USB data cable | Check wiring and test USB before closing |
 | PC with `picotool` | The firmware |
 
 ## A. On the bench, before you start
 
+![A1 to A5. Remove support, check the bearing ledge, trim the spring legs, seat the magnets and enter boot mode.](images/assembly/preparation.svg)
+
+These are schematic views. The bearing cup is the large round recess on the outside of the right half. The seam is the flat edge where the two halves meet.
+
 | | Do | Check |
 | --- | --- | --- |
 | A1 | Remove the supports from the cup, the screw wells, the USB recess, and the seam wall. | No strings or blobs in the gasket groove. |
-| A2 | Sand the bearing shoulder in the cup flat. | A bearing slides in by hand and lies flat. |
-| A3 | Cut the legs of the two springs, from the coil: the wheel spring to 18.5 mm, the trigger spring to 14.5 mm. File the burrs off. | The two springs are different parts. The wheel spring has the thicker wire, 1.0 mm. |
-| A4 | Put a drop of [magnet glue](#magnets) into the magnet pocket at the end of the wheel shaft and in the journal of the trigger. Press a magnet in. Let the glue cure for 24 h. | ⚠ The magnet does not stand out of the end face. |
-| A5 | Flash the firmware into the dev board: hold BOOT while you connect it. | Check that the gamepad and serial port appear on a normal boot. Test the recovery buttons in step 10 before closing. |
+| A2 | Remove any raised support marks from the narrow ledge inside the cup. Keep it flat and avoid sanding the deeper magnet well. | A bearing slides in by hand and lies flat. |
+| A3 | Measure each straight leg from where it leaves the coil. Trim both wheel spring legs to 18.5 mm and both trigger spring legs to 14.5 mm. File the burrs off. | The two springs are different parts. The wheel spring has the thicker wire, 1.0 mm. |
+| A4 | Put a drop of [magnet glue](#magnets) into the magnet pocket at the end of the wheel shaft and in the round end of the trigger pivot opposite the spring pocket. Press one magnet into each pocket. Allow the full cure time specified for the adhesive. | ⚠ The magnet does not stand out of the end face. |
+| A5 | Hold BOOT on the XIAO, connect its USB socket directly to the PC, then release BOOT. From `firmware/`, run `cargo run --release` with `picotool` installed. | Check that the gamepad and serial port appear on a normal boot. Test the recovery buttons in step 10 before closing. |
 
 ## B. Inserts
 
 Set the soldering iron with the M3 insert tip to about 240 °C. Put each insert on its hole, and press it straight down slowly with the iron. Stop when the insert is flush with the face, and hold it still for 5 s.
 
-### 1
+### 1. Fit the six head inserts
 
 ![Head inserts](images/assembly/01_head_inserts.png)
 
 6 × M3 insert into the seam face of the right half.
 
-### 2
+### 2. Fit the four wheel ring inserts
 
 ![Ring inserts](images/assembly/02_ring_inserts.png)
 
 4 × M3 insert into the wheel side of the right half.
 
-### 3
+### 3. Fit the three grip inserts
 
 ![Grip inserts](images/assembly/03_grip_inserts.png)
 
@@ -89,41 +100,52 @@ Set the soldering iron with the M3 insert tip to about 240 °C. Put each insert 
 
 ## C. Left half: pin and USB jack
 
-### 4
+### 4. Install the trigger pin and USB jack
 
 ![Pin and USB jack](images/assembly/04_pin_and_jack.png)
 
 1. Press the dowel pin into the left half. Support the half under the hole. The pin stands 4.8 mm out of the sleeve.
-2. Dry-fit the jack and your host cable in the recess. Verify the [jack pinout](https://www.adafruit.com/product/6153) by continuity before cutting. Remove the cap and tether. Cut the JST plug off. Trim CC1 and CC2 (green and yellow) inside the grip and insulate each end separately. The jack has built-in pull-downs.
-3. Turn the nut on until it is 4.0 mm to 4.3 mm from the flange. Nothing tightens the nut later.
-4. Feed the pigtail up through the recess and the chamber. Keep the wires clean and grease-free.
-5. Feed the pigtail up through the tunnel. Seat the flange in the recess and the nut in its hex pocket.
-6. Check the wire reach and nut position before [potting the tunnel](#wire-tunnel). The black cylinder in the drawing represents the cured fill. Leak-test the feedthrough before installing electronics.
-7. Leave 45 mm past the tunnel for the splice. Strip 3 mm of each of the four wires.
+2. Dry-fit the jack and your host cable in the recess. The jack’s **flange** is the fixed lip around the USB socket. The **hex nut** is the loose six-sided nut on the jack’s threaded barrel. Remove the cap and tether.
+3. Identify the wires by continuity with the power disconnected. Cut off the white six-pin JST plug at the end of the wires. It cannot pass through the 7 × 6 mm tunnel. A larger tunnel would still require a matching six-pin socket and an adapter to USB-C, plus room for them in the head.
+4. The jack has a 5.1 kΩ resistor from each configuration pin (CC1 and CC2) to ground. These tell a USB-C host that a device is attached. Trim the green and yellow leads inside the grip and insulate each separately. Route red, white, blue and black through the tunnel. [Adafruit pinout](https://www.adafruit.com/product/6153)
+5. Screw the hex nut onto the jack until the gap between its underside and the flange is 4.0–4.3 mm. Measure between the two faces that will touch the printed panel.
+
+![Section through the grip. The printed panel fits between the hex nut inside and the flange below.](images/assembly/jack.svg)
+
+6. Lay the threaded barrel into the open half of the grip. The socket faces the bottom of the handle. Slide the printed 4 mm panel into the gap. Turn the nut until its flats line up with the six-sided pocket inside the grip. The flange sits in the round recess outside. Dry-close both halves and check the plug seats fully. The second half captures the nut.
+7. Reopen the housing. Check wire reach, then [pot and leak-test the tunnel](#wire-tunnel). The black cylinder in the first drawing represents cured compound. Leave 45 mm of wire past the tunnel for the splice and strip 3 mm from each end.
 
 ## D. On the bench: wires to the dev board
 
-Make every solder joint outside the housing.
+Make the solder joints with the XIAO outside the housing and USB disconnected. Follow the **pad labels** on the XIAO. The numbers 1–8 in the drawing identify diagram connections. If wire colours differ, trace each signal before soldering.
+
+![D1 cut lengths, D2 ground splice, D3 XIAO pads and D4 sensor and button checks. The lower row shows the separate USB splice.](images/assembly/harness.png)
+
+[Open the full-size wiring diagram](images/assembly/harness.png)
 
 | | Do | Check |
 | --- | --- | --- |
-| D1 | Cut the Grove cables to 60 mm (steering) and 70 mm (throttle). Cut the button pairs to 100 mm (brake) and 80 mm (flip side). Strip 3 mm. | Check the leads reach the board with the halves open. |
-| D2 | Join the 4 ground wires in one splice with one lead to GND. | |
+| D1 | Measure from opposite plugs of one Grove cable. Keep 60 mm of wire for steering and 70 mm for throttle. Cut the button pairs to 100 mm (brake) and 80 mm (flip side). Strip 3 mm. | Check the leads reach the board with the halves open. |
+| D2 | Join the two sensor grounds and two button grounds to one short lead. Insulate the splice with heat-shrink. | Check continuity from each ground to the common lead. |
 | D3 | Solder each wire to its pad on the bottom face, as `electrical/harness.yml` gives. Lead the wires of D0, D6, and D7 towards the middle. | ⚠ No solder past the D0–D6 edge. The 2.5 mm at each end of the board stay flat. |
-| D4 | Plug the Grove cables into the sensor boards. Connect the dev board to the PC. | Short each button pair in turn. Check gamepad buttons 1 and 2. Sensor support is pending. |
+| D4 | Plug the Grove cables into the sensor boards. Connect the dev board to the PC. | Touch the two loose wires of each button pair together in turn. Check gamepad buttons 1 and 2. Disconnect USB before soldering the buttons. Sensor support is pending. |
 
 ## E. Right half
 
 Lay the right half on its outer side. Keep it flat until the halves are closed.
 
-### 5
+### 5. Slide the sensors into their seats
 
 ![Sensor boards](images/assembly/05_sensors.png)
 
-1. Trigger sensor board first: put it in 47 mm behind its bay, chip to the trigger, and slide it forward to the wall.
-2. Wheel sensor board: put it in flat 23 mm behind its seat, chip to the cup, and slide it forward to the end of the pocket.
+Find the small black AS5600 chip on the face opposite the white Grove connector. It must face the magnet through the thin plastic wall. With the right shell resting on its outside, the chips face opposite ways.
 
-### 6
+1. **Trigger first, black chip facing up toward you.** Lower the board 47 mm behind the trigger seat, then slide it forward under the sloped guides until the chip is behind the trigger pivot.
+2. **Wheel second, black chip facing down toward the bench.** Lower it flat 23 mm behind its seat and slide it forward under the shelf until it stops behind the bearing cup.
+
+The sloped guides hold the trigger board. The wheel board rests on two posts with its front edge under the shelf. When you close the shell, printed tabs on the left half keep both boards from sliding back. Leave the mounting holes empty. Keep the half flat until step 12.
+
+### 6. Wire and secure the flip side button
 
 ![Flip side button](images/assembly/06_toggle_button.png)
 
@@ -133,15 +155,17 @@ Lay the right half on its outer side. Keep it flat until the halves are closed.
 4. Push the button into the hole, flat to the left. Pull the pair back inside.
 5. Slide the nut along the pair onto the button. Tighten it with the 30 mm spanner, put on over the wires through its slot.
 
-### 7
+### 7. Seat the trigger spring and pivot
 
 ![Trigger](images/assembly/07_trigger.png)
 
+The green sensor boards stay in their seats. Only the red trigger, its magnet and spring move into place.
+
 1. Put the trigger spring into the pocket of the trigger.
 2. Press the two legs together and put them into the window of the hub.
-3. Put the journal of the trigger into the socket of the right half.
+3. Lower the round pivot with its magnet into the matching socket in the right half.
 
-### 8
+### 8. Check the trigger movement
 
 ![Trigger in place](images/assembly/08_trigger_done.png)
 
@@ -151,7 +175,7 @@ Lay the right half on its outer side. Keep it flat until the halves are closed.
 
 Lay the left half beside the right half, with the two top edges together.
 
-### 9
+### 9. Fit the brake button
 
 ![Brake button](images/assembly/09_left_buttons.png)
 
@@ -161,7 +185,7 @@ Fit the brake button in the rear hole as in step 6, with the 30 mm spanner.
 
 The dev board connects to the USB jack through a short cable that you make. A 90° plug goes into the dev board. Its pigtail is soldered to the pigtail of the jack from step 4. The joint lies above the tunnel, in the space between the halves.
 
-### 10
+### 10. Splice the USB leads and seat the XIAO
 
 ![Dev board and USB plug](images/assembly/10_dev_board.png)
 
@@ -182,7 +206,7 @@ Disconnect the cable. Leave the housing open for the first sensor tests until fi
 
 ## H. Close the housing
 
-### 11
+### 11. Fit the head seal
 
 ![O-ring](images/assembly/11_cord.png)
 
@@ -190,7 +214,7 @@ Stretch the O-ring evenly along the groove. Press it in first at the corners, th
 
 ⚠ The O-ring lies in the whole groove with no twist. No wire lies on the O-ring or on the seam face.
 
-### 12
+### 12. Close the housing
 
 ![Close the halves](images/assembly/12_close.png)
 
@@ -198,13 +222,13 @@ Turn the left half over on the top edge. Lower it straight down: the pin goes in
 
 ⚠ Keep the trigger at rest. The seam is closed all round.
 
-### 13
+### 13. Tighten the head screws
 
 ![Head screws](images/assembly/13_head_screws.png)
 
 6 × M3 x 10 cap screw from the left side, crosswise, a little at a time. 2.5 mm hex key.
 
-### 14
+### 14. Tighten the grip screws
 
 ![Grip screws](images/assembly/14_grip_screws.png)
 
@@ -214,13 +238,13 @@ Turn the left half over on the top edge. Lower it straight down: the pin goes in
 
 Keep the right side up, so that the bearings stay in the cup.
 
-### 15
+### 15. Seat the two wheel bearings
 
 ![Bearings](images/assembly/15_bearings.png)
 
-2 × bearing into the cup.
+Seat one 10 × 19 × 5 mm bearing flat on the shoulder from A2. Place the second directly on top. The pair fills the 10 mm cup and supports the shaft at two points, reducing wheel tilt when you push sideways on the rim. Press on the outer race to seat each bearing. The top bearing should sit flush with the housing.
 
-### 16
+### 16. Tie the wheel spring legs together
 
 ![Tie the spring legs](images/assembly/16_tie_spring.png)
 
@@ -228,13 +252,13 @@ Tie the two legs of the wheel spring together with the thread (red), 15.5 mm fro
 
 The thread keeps the legs inside the posts of the ring halves while the halves go on. Pliers cannot reach there.
 
-### 17
+### 17. Slide the spring over the wheel shaft
 
 ![Spring onto the shaft](images/assembly/17_wheel_spring.png)
 
 Slide the tied spring down the shaft to the hub, with the legs between the two prongs.
 
-### 18
+### 18. Fit the retaining ring halves
 
 ![Ring halves](images/assembly/18_ring.png)
 
@@ -243,25 +267,29 @@ Slide the tied spring down the shaft to the hub, with the legs between the two p
 
 ⚠ The posts are outside the legs and below the thread.
 
-### 19
+### 19. Cut and remove the temporary thread
 
 ![Cut the thread](images/assembly/19_cut_thread.png)
 
-Cut the thread and pull it out between the ring and the rim.
+Hold both ring halves in place. Cut the red thread once and pull the entire loop out through the gap between the ring and the rim in the direction of the arrow.
 
 ⚠ Each leg lies on one post and one prong. The wheel springs back to the centre.
 
-### 20
+### 20. Insert the wheel shaft
 
 ![Wheel into the bearings](images/assembly/20_wheel.png)
 
-Hold the ring halves together. Push the shaft into the bearings until the ring lies on the housing. The 4 holes in the web are above the 4 inserts.
+Hold the ring halves together. Push the shaft into the bearings until the ring lies on the housing. Turn the wheel until the four access holes in its front face line up with the countersunk holes in the ring and the inserts in the housing.
 
-### 21
+### 21. Fasten the stationary ring
 
 ![Ring screws](images/assembly/21_ring_screws.png)
 
-4 × M3 x 8 countersunk screw through the web. 2 mm hex key. The wheel turns 35° to each side and returns to the centre.
+Pass each M3 × 8 countersunk screw through an access hole in the wheel face using a 2 mm hex key. The screw head passes completely through the wheel and seats in the retaining ring behind it. Tighten the four screws evenly into the housing inserts.
+
+The ring stays fixed to the housing. It captures the collar on the shaft so the wheel cannot pull out. The shaft turns inside the bearings and the wheel face moves past the recessed screw heads.
+
+⚠ Check that all four heads sit flush in the ring. Turn the wheel 35° each way and release it. It should return to centre without scraping.
 
 ## J. Planned calibration checks
 
