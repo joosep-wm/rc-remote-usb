@@ -505,6 +505,17 @@ The extra wheel spring adds €2.09 at catalogue prices. Compare delivered total
 2. **Varson, Estonia.** Ask the Peetri branch at +372 601 4594 whether it can include these two part numbers in a regular order. Exact stock and local pickup need confirmation. [Varson springs](https://varson.ee/en/springs/)
 3. **Rubix.** Both part numbers appear in its European catalogue. Ask whether one branch can supply both in one shipment to Estonia. [Wheel listing](https://at.rubix.com/de/schenkelfeder-rechts/p-G1138000762) and [trigger listing](https://de.rubix.com/de/schenkelfeder-rechts/p-G1138006237)
 
+### Chinese suppliers
+
+For a prototype, request one combined quote for two wheel springs and one trigger spring. Compare the total delivered to Estonia with the Gutekunst offer. Include tooling, sample charges, postage and taxes. The listings below leave the exact delivered price open.
+
+- [Dongguan Jiusheng](https://spring-factory.en.made-in-china.com/product/faBpWQYdHwkz/China-Custom-Torsion-Spring-with-Polishing-and-Laser-Cutting-Process.html) advertises a one-piece minimum and accepts PDF drawings. Ask whether the minimum applies separately to each design and whether the samples require tooling.
+- [Xiamen Huanengda](https://huanengda-spring.en.made-in-china.com/product/XncULMqblvWw/China-Precision-Electrophoresis-Black-Stainless-Steel-Torsion-Spring.html) lists stainless spring wire and a sample lead time of 7–10 days after deposit. Confirm the wire grade, finish and minimum quantity for each drawing.
+- [Jiangmen Max Springs](https://maxsprings.en.made-in-china.com/product/hZWGmcrUHoRX/China-No-Minimum-OEM-Custom-Torsion-Spring.html) offers stock samples for the cost of shipping. Its stated $100 custom development charge makes the stock option more attractive for three springs.
+- [Retail trigger candidate on eBay](https://www.ebay.com/itm/267469841012) lists 0.8 mm wire with a 9 mm outer diameter and a five-coil option. The trigger calls for 8.8 mm and 5.25 turns. Confirm the available combinations, winding, leg geometry and torque before considering a fit trial.
+
+Send the free-state dimensions in [Return springs](#return-springs). Specify right-hand winding, 90° legs, 5.25 turns and stainless spring wire to match 1.4310. Ask for a dimensioned drawing and torque at 70° and 105° deflection for the wheel and 75° and 100° for the trigger. The CAD shows the springs installed under preload with trimmed legs. Use the catalogue drawings for manufacture.
+
 ### Enquiry for Gutekunst
 
 **Subject** — Small company order for T-18584R and T-18459R, delivery to Estonia
